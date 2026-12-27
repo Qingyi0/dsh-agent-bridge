@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>DeepSeekHarness.Bridge.Core</AssemblyName>
+    <Description>Bridge host core: sessions, routing, policy, idempotency, events and adapters.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../DeepSeekHarness.Bridge.Contracts/DeepSeekHarness.Bridge.Contracts.csproj" />
+  </ItemGroup>
+</Project>
