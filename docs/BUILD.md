@@ -113,7 +113,7 @@ PY
 `scripts/build-check.sh`：
 
 ```sh
-./scripts/build-check.sh
+bash scripts/build-check.sh
 ```
 
 等价于：构建解决方案 → selftest → verify → stress，并在输出中 grep 关键汇总行。任何一步失败立即退出非零。

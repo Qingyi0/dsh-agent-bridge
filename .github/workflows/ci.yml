@@ -21,7 +21,7 @@ jobs:
           dotnet build DeepSeekHarnessBridge.sln --no-restore --nologo
 
       - name: Self-test / Verify / Stress
-        run: ./scripts/build-check.sh
+        run: bash scripts/build-check.sh
 
       - name: Validate JSON Schema examples
         uses: actions/setup-python@v5
