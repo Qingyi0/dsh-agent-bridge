@@ -1,0 +1,80 @@
+[
+  {
+    "code": "UNAUTHORIZED",
+    "stage": "handshake",
+    "retryable": false,
+    "message": "Authentication failed: invalid or missing auth_token."
+  },
+  {
+    "code": "INCOMPATIBLE_PROTOCOL",
+    "stage": "handshake",
+    "retryable": false,
+    "message": "Protocol major version is not compatible."
+  },
+  {
+    "code": "BAD_REQUEST",
+    "stage": "validation",
+    "retryable": false,
+    "message": "Message structure or required field is invalid."
+  },
+  {
+    "code": "UNKNOWN_ADAPTER",
+    "stage": "routing",
+    "retryable": false,
+    "message": "No adapter is registered with the requested adapter_id."
+  },
+  {
+    "code": "UNKNOWN_CAPABILITY",
+    "stage": "routing",
+    "retryable": false,
+    "message": "The requested capability does not exist on the adapter."
+  },
+  {
+    "code": "POLICY_DENIED",
+    "stage": "policy",
+    "retryable": false,
+    "message": "The call was denied by policy."
+  },
+  {
+    "code": "CONFIRMATION_TIMEOUT",
+    "stage": "policy",
+    "retryable": false,
+    "message": "Timed out waiting for human confirmation."
+  },
+  {
+    "code": "CONFIRMATION_DENIED",
+    "stage": "policy",
+    "retryable": false,
+    "message": "Human confirmation was denied."
+  },
+  {
+    "code": "TIMEOUT",
+    "stage": "execution",
+    "retryable": true,
+    "message": "The task timed out during execution."
+  },
+  {
+    "code": "CANCELLED",
+    "stage": "execution",
+    "retryable": false,
+    "message": "The task was explicitly cancelled."
+  },
+  {
+    "code": "ADAPTER_ERROR",
+    "stage": "execution",
+    "retryable": true,
+    "message": "The adapter failed during execution."
+  },
+  {
+    "code": "INTERNAL_ERROR",
+    "stage": "execution",
+    "retryable": true,
+    "message": "Internal bridge error."
+  },
+  {
+    "code": "REMOTE_SHUTDOWN_DISABLED",
+    "stage": "control",
+    "retryable": false,
+    "message": "Remote shutdown is disabled."
+  }
+]

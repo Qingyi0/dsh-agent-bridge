@@ -1,0 +1,28 @@
+{
+  "bridge_id": "deepseek-harness-bridge",
+  "pipe_name": "",
+  "auth_token": "",
+  "state_directory": "",
+  "max_clients": 16,
+  "max_message_bytes": 8388608,
+  "default_timeout_ms": 30000,
+  "enable_remote_shutdown": false,
+  "policy": {
+    "auto_approve_risks": [
+      "low",
+      "medium"
+    ],
+    "denied_capabilities": [],
+    "confirmation_timeout_ms": 120000
+  },
+  "external_adapters": [
+    {
+      "id": "sample-external",
+      "host_path": "../src/DeepSeekHarness.Bridge.AdapterHost/bin/Debug/net8.0/DeepSeekHarness.Bridge.AdapterHost.dll",
+      "adapter_path": "../src/DeepSeekHarness.SampleAdapter/bin/Debug/net8.0/DeepSeekHarness.SampleAdapter.dll",
+      "enabled": true,
+      "restart_on_crash": true,
+      "max_restarts": 3
+    }
+  ]
+}

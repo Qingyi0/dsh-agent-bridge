@@ -1,0 +1,295 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://deepseek-harness.local/contracts/bridge.schema.json",
+  "title": "DeepSeekHarness Bridge Protocol v1.0",
+  "description": "JSON Schema for the 13 bridge message types exchanged over the local named pipe. Property names are snake_case; frames are 4-byte little-endian length + UTF-8 JSON.",
+  "type": "object",
+  "oneOf": [
+    { "$ref": "#/$defs/hello" },
+    { "$ref": "#/$defs/hello_ack" },
+    { "$ref": "#/$defs/invoke" },
+    { "$ref": "#/$defs/result" },
+    { "$ref": "#/$defs/cancel" },
+    { "$ref": "#/$defs/subscribe" },
+    { "$ref": "#/$defs/event" },
+    { "$ref": "#/$defs/confirm" },
+    { "$ref": "#/$defs/ping" },
+    { "$ref": "#/$defs/pong" },
+    { "$ref": "#/$defs/status" },
+    { "$ref": "#/$defs/list" },
+    { "$ref": "#/$defs/shutdown" }
+  ],
+  "$defs": {
+    "protocol": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+$",
+      "description": "MAJOR.MINOR protocol version; omitted means 1.0."
+    },
+    "errorCode": {
+      "type": "string",
+      "enum": [
+        "UNAUTHORIZED",
+        "INCOMPATIBLE_PROTOCOL",
+        "BAD_REQUEST",
+        "UNKNOWN_ADAPTER",
+        "UNKNOWN_CAPABILITY",
+        "POLICY_DENIED",
+        "CONFIRMATION_TIMEOUT",
+        "CONFIRMATION_DENIED",
+        "TIMEOUT",
+        "CANCELLED",
+        "ADAPTER_ERROR",
+        "INTERNAL_ERROR",
+        "REMOTE_SHUTDOWN_DISABLED"
+      ]
+    },
+    "bridgeError": {
+      "type": "object",
+      "properties": {
+        "code": { "$ref": "#/$defs/errorCode" },
+        "message": { "type": "string", "minLength": 1 },
+        "retryable": { "type": "boolean" },
+        "details": true
+      },
+      "required": ["code", "message", "retryable"],
+      "additionalProperties": false
+    },
+    "eventType": {
+      "type": "string",
+      "enum": [
+        "task.started",
+        "task.progress",
+        "task.succeeded",
+        "task.failed",
+        "confirmation.required",
+        "adapter.unhealthy",
+        "adapter.recovered"
+      ]
+    },
+    "bridgeEventBody": {
+      "type": "object",
+      "properties": {
+        "event_type": { "$ref": "#/$defs/eventType" },
+        "event_id": { "type": "string", "minLength": 1 },
+        "task_id": { "type": "string", "minLength": 1 },
+        "adapter_id": { "type": "string", "minLength": 1 },
+        "session_id": { "type": "string", "minLength": 1 },
+        "timestamp": { "type": "integer", "minimum": 0 },
+        "payload": { "type": ["object", "null"] }
+      },
+      "required": ["event_type", "payload"],
+      "additionalProperties": false
+    },
+    "target": {
+      "type": "object",
+      "properties": {
+        "adapter_id": { "type": "string", "minLength": 1 },
+        "window_id": { "type": "string", "minLength": 1 }
+      },
+      "required": ["adapter_id"],
+      "additionalProperties": false
+    },
+    "invokeOptions": {
+      "type": "object",
+      "properties": {
+        "timeout_ms": { "type": "integer", "minimum": 1 },
+        "confirm": { "type": "boolean" }
+      },
+      "additionalProperties": false
+    },
+    "hello": {
+      "type": "object",
+      "properties": {
+        "type": { "const": "hello" },
+        "id": { "type": "string", "minLength": 1 },
+        "protocol": { "$ref": "#/$defs/protocol" },
+        "client_id": { "type": "string", "minLength": 1 },
+        "client_version": { "type": "string" },
+        "auth_token": { "type": "string", "minLength": 1 },
+        "capabilities": { "type": "array", "items": { "type": "string" } }
+      },
+      "required": ["type", "id", "client_id", "auth_token"],
+      "additionalProperties": false
+    },
+    "hello_ack": {
+      "type": "object",
+      "properties": {
+        "type": { "const": "hello_ack" },
+        "id": { "type": "string", "minLength": 1 },
+        "protocol": { "$ref": "#/$defs/protocol" },
+        "status": { "type": "string", "enum": ["ok", "error"] },
+        "bridge_id": { "type": "string" },
+        "bridge_version": { "type": "string" },
+        "session_id": { "type": "string" },
+        "capabilities": { "type": "array", "items": { "type": "string" } },
+        "error": {
+          "oneOf": [
+            { "type": "null" },
+            { "$ref": "#/$defs/bridgeError" }
+          ]
+        }
+      },
+      "required": ["type", "id", "status"],
+      "allOf": [
+        {
+          "if": { "properties": { "status": { "const": "error" } }, "required": ["status"] },
+          "then": { "required": ["error"] }
+        }
+      ],
+      "additionalProperties": false
+    },
+    "invoke": {
+      "type": "object",
+      "properties": {
+        "type": { "const": "invoke" },
+        "id": { "type": "string", "minLength": 1 },
+        "protocol": { "$ref": "#/$defs/protocol" },
+        "session_id": { "type": "string" },
+        "target": { "$ref": "#/$defs/target" },
+        "capability": { "type": "string", "minLength": 1 },
+        "params": { "type": ["object", "null"] },
+        "options": { "$ref": "#/$defs/invokeOptions" },
+        "idempotency_key": { "type": "string" }
+      },
+      "required": ["type", "id", "target", "capability"],
+      "additionalProperties": false
+    },
+    "result": {
+      "type": "object",
+      "properties": {
+        "type": { "const": "result" },
+        "id": { "type": "string", "minLength": 1 },
+        "protocol": { "$ref": "#/$defs/protocol" },
+        "status": { "type": "string", "enum": ["ok", "error"] },
+        "task_id": { "type": "string" },
+        "data": true,
+        "events": { "type": "array", "items": { "$ref": "#/$defs/bridgeEventBody" } },
+        "error": {
+          "oneOf": [
+            { "type": "null" },
+            { "$ref": "#/$defs/bridgeError" }
+          ]
+        }
+      },
+      "required": ["type", "id", "status"],
+      "allOf": [
+        {
+          "if": { "properties": { "status": { "const": "error" } }, "required": ["status"] },
+          "then": { "required": ["error"] }
+        }
+      ],
+      "additionalProperties": false
+    },
+    "cancel": {
+      "type": "object",
+      "properties": {
+        "type": { "const": "cancel" },
+        "id": { "type": "string", "minLength": 1 },
+        "protocol": { "$ref": "#/$defs/protocol" },
+        "task_id": { "type": "string", "minLength": 1 }
+      },
+      "required": ["type", "id", "task_id"],
+      "additionalProperties": false
+    },
+    "subscribe": {
+      "type": "object",
+      "properties": {
+        "type": { "const": "subscribe" },
+        "id": { "type": "string", "minLength": 1 },
+        "protocol": { "$ref": "#/$defs/protocol" },
+        "event_types": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "oneOf": [
+              { "const": "*" },
+              { "$ref": "#/$defs/eventType" }
+            ]
+          }
+        }
+      },
+      "required": ["type", "id", "event_types"],
+      "additionalProperties": false
+    },
+    "event": {
+      "type": "object",
+      "properties": {
+        "type": { "const": "event" },
+        "id": { "type": "string", "minLength": 1 },
+        "event_type": { "$ref": "#/$defs/eventType" },
+        "event_id": { "type": "string", "minLength": 1 },
+        "task_id": { "type": "string", "minLength": 1 },
+        "adapter_id": { "type": "string", "minLength": 1 },
+        "session_id": { "type": "string", "minLength": 1 },
+        "timestamp": { "type": "integer", "minimum": 0 },
+        "payload": { "type": ["object", "null"] }
+      },
+      "required": ["type", "event_type"],
+      "additionalProperties": false
+    },
+    "confirm": {
+      "type": "object",
+      "properties": {
+        "type": { "const": "confirm" },
+        "id": { "type": "string", "minLength": 1 },
+        "protocol": { "$ref": "#/$defs/protocol" },
+        "confirmation_id": { "type": "string", "minLength": 1 },
+        "approved": { "type": "boolean" },
+        "reason": { "type": "string" }
+      },
+      "required": ["type", "id", "confirmation_id", "approved"],
+      "additionalProperties": false
+    },
+    "ping": {
+      "type": "object",
+      "properties": {
+        "type": { "const": "ping" },
+        "id": { "type": "string", "minLength": 1 },
+        "protocol": { "$ref": "#/$defs/protocol" }
+      },
+      "required": ["type", "id"],
+      "additionalProperties": false
+    },
+    "pong": {
+      "type": "object",
+      "properties": {
+        "type": { "const": "pong" },
+        "id": { "type": "string", "minLength": 1 },
+        "protocol": { "$ref": "#/$defs/protocol" },
+        "timestamp": { "type": "integer", "minimum": 0 }
+      },
+      "required": ["type", "id"],
+      "additionalProperties": false
+    },
+    "status": {
+      "type": "object",
+      "properties": {
+        "type": { "const": "status" },
+        "id": { "type": "string", "minLength": 1 },
+        "protocol": { "$ref": "#/$defs/protocol" }
+      },
+      "required": ["type", "id"],
+      "additionalProperties": false
+    },
+    "list": {
+      "type": "object",
+      "properties": {
+        "type": { "const": "list" },
+        "id": { "type": "string", "minLength": 1 },
+        "protocol": { "$ref": "#/$defs/protocol" }
+      },
+      "required": ["type", "id"],
+      "additionalProperties": false
+    },
+    "shutdown": {
+      "type": "object",
+      "properties": {
+        "type": { "const": "shutdown" },
+        "id": { "type": "string", "minLength": 1 },
+        "protocol": { "$ref": "#/$defs/protocol" }
+      },
+      "required": ["type", "id"],
+      "additionalProperties": false
+    }
+  }
+}

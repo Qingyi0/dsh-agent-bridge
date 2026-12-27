@@ -1,0 +1,43 @@
+name: ci
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup .NET 8
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '8.0.428'
+
+      - name: Build
+        run: |
+          dotnet restore DeepSeekHarnessBridge.sln
+          dotnet build DeepSeekHarnessBridge.sln --no-restore --nologo
+
+      - name: Self-test / Verify / Stress
+        run: ./scripts/build-check.sh
+
+      - name: Validate JSON Schema examples
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: jsonschema check (13 examples)
+        run: |
+          python3 -m pip install jsonschema
+          python3 - <<'PY'
+          import json
+          from jsonschema import Draft202012Validator as V
+          s = json.load(open('contracts/bridge.schema.json'))
+          v = V(s); v.check_schema(s)
+          msgs = [json.loads(l) for l in open('contracts/examples.jsonl') if l.strip()]
+          [v.validate(m) for m in msgs]
+          assert len(msgs) == 13
+          print(f'{len(msgs)} examples OK')
+          PY

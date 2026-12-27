@@ -1,0 +1,10 @@
+bin/
+obj/
+publish/
+selftest.log
+verify.log
+stress.log
+*.user
+.vs/
+.idea/
+.DS_Store
