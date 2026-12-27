@@ -101,7 +101,15 @@ public static class RepoPaths
             current = current.Parent;
         }
 
-        throw new DirectoryNotFoundException("Could not locate DeepSeekHarnessBridge.sln from AppContext.BaseDirectory or the current directory.");
+        // Release layout: published executable sits next to contracts/ and adapters/.
+        var baseDirectory = AppContext.BaseDirectory;
+        if (File.Exists(Path.Combine(baseDirectory, "contracts", "bridge.schema.json")) &&
+            File.Exists(Path.Combine(baseDirectory, "adapters", "SampleAdapter.dll")))
+        {
+            return baseDirectory;
+        }
+
+        throw new DirectoryNotFoundException("Could not locate DeepSeekHarnessBridge.sln from AppContext.BaseDirectory or the current directory, and no release layout was found next to the executable.");
     }
 
     public static string ContractsDirectory => Path.Combine(FindRoot(), "contracts");
@@ -112,6 +120,32 @@ public static class RepoPaths
         var projectDir = Path.Combine(root, "src", projectName, "bin");
         if (!Directory.Exists(projectDir))
         {
+            // Release layout: executables live at the root, adapter DLLs in adapters/.
+            if (projectName == "DeepSeekHarness.Bridge.AdapterHost")
+            {
+                foreach (var candidate in new[]
+                         {
+                             Path.Combine(root, "AdapterHost.dll"),
+                             Path.Combine(root, "AdapterHost.exe"),
+                             Path.Combine(root, "AdapterHost"),
+                         })
+                {
+                    if (File.Exists(candidate))
+                    {
+                        return candidate;
+                    }
+                }
+            }
+
+            if (projectName == "DeepSeekHarness.SampleAdapter")
+            {
+                var adapter = Path.Combine(root, "adapters", assemblyFileName);
+                if (File.Exists(adapter))
+                {
+                    return adapter;
+                }
+            }
+
             throw new DirectoryNotFoundException($"Build output directory not found: {projectDir}. Run 'dotnet build DeepSeekHarnessBridge.sln' first.");
         }
 
@@ -174,8 +208,8 @@ public sealed class TestBridge : IAsyncDisposable
             config.ExternalAdapters.Add(new ExternalAdapterConfig
             {
                 Id = "sample-external",
-                HostPath = RepoPaths.FindBuildOutput("DeepSeekHarness.Bridge.AdapterHost", "DeepSeekHarness.Bridge.AdapterHost.dll"),
-                AdapterPath = RepoPaths.FindBuildOutput("DeepSeekHarness.SampleAdapter", "DeepSeekHarness.SampleAdapter.dll"),
+                HostPath = RepoPaths.FindBuildOutput("DeepSeekHarness.Bridge.AdapterHost", "AdapterHost.dll"),
+                AdapterPath = RepoPaths.FindBuildOutput("DeepSeekHarness.SampleAdapter", "SampleAdapter.dll"),
                 Enabled = true,
                 RestartOnCrash = true,
                 MaxRestarts = 2,

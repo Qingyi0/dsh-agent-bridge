@@ -231,5 +231,36 @@ DeepSeekHarness.Cli.exe --pipe <pipe_name> --token <auth_token> invoke --adapter
 | `INCOMPATIBLE_PROTOCOL` | 客户端 protocol 主版本不符 | 客户端使用 `1.0` |
 | `REMOTE_SHUTDOWN_DISABLED` | 未开启远程关闭 | 配置 `enable_remote_shutdown: true`（谨慎） |
 | `ADAPTER_ERROR` 且提示 unhealthy | 外部适配器进程退出或重启耗尽 | 查看 Bridge 日志与 `AdapterHost` stderr；检查 `max_restarts` |
-| 测试报找不到 `DeepSeekHarness.Bridge.AdapterHost.dll` | 只构建了 Agent | 先 `dotnet build DeepSeekHarnessBridge.sln` 或使用 `scripts/build-check.sh` |
+| 测试报找不到 `AdapterHost.dll` | 只构建了 Agent | 先 `dotnet build DeepSeekHarnessBridge.sln` 或使用 `scripts/build-check.sh` |
 | UIA 操作无效 | Bridge 与目标软件完整性级别不同（UIPI） | 让二者保持相同完整性级别 |
+
+## 9. 发行版打包与发布
+
+### 本地打包
+
+```sh
+bash scripts/package-release.sh dist
+```
+
+脚本按 `Directory.Build.props` 的 `<Version>`（当前 `1.0.0`）生成以下资产，并计算 `SHA256SUMS.txt`：
+
+| 资产 | 说明 |
+|---|---|
+| `dsh-agent-bridge-v1.0.0-win-x64.zip` | Windows x64 自包含（无需 .NET），含 BridgeAgent / AdapterHost / Cli / SampleAdapter / config / contracts / docs |
+| `dsh-agent-bridge-v1.0.0-win-x64-fdd.zip` | Windows x64 框架依赖（需 .NET 8 Runtime） |
+| `dsh-agent-bridge-v1.0.0-linux-x64.tar.gz` | Linux x64 自包含；打包后在 Linux 上自动解压并运行 `--selftest`、`--verify`、`--stress` 与 CLI/外部适配器冒烟 |
+
+可调环境变量：`VERSION`（覆盖版本号）、`RIDS`（如只打 `win-x64`）、`SMOKE=0`（跳过 Linux 冒烟）。
+
+包装配置要点：发布包内 `config/bridge.json` 的 `external_adapters[].host_path` 为 `../AdapterHost.exe`（Linux 为 `../AdapterHost`），`adapter_path` 为 `../adapters/SampleAdapter.dll`（相对于 `config/` 目录解析）。发布布局下 `--selftest` / `--verify` / `--stress` 直接可用，不依赖源码树。
+
+### GitHub Release 自动发布
+
+`.github/workflows/release.yml` 在以下情况运行：
+
+- 推送 `v*` 标签；
+- 手动触发 `workflow_dispatch`（可选输入 `tag`，缺省为 `v<Version>`）；
+- 推送修改了 `.github/workflows/release.yml` 的 `main` 提交（用于初始化/验证发布流水线）。
+
+流水线先跑 `Release` 构建与 `scripts/build-check.sh`，再执行 `scripts/package-release.sh dist`，最后用 `GITHUB_TOKEN`（`contents: write`）创建或更新 `v<版本>` 的 GitHub Release（说明取自 `docs/releases/v<版本>.md`，缺省回退 `CHANGELOG.md`），上传全部发行包与 `SHA256SUMS.txt`。重复运行是幂等的：已存在的 Release 只覆盖上传资产并更新说明。
+

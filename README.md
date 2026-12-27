@@ -23,7 +23,32 @@ L3  应用适配器（DLL 或内置）
 - **验证模式**：`--selftest`（10 项）、`--verify`（20 项）、`--stress`（8 项），以及 CLI 端到端冒烟测试。
 - **参考 CLI**：`status`、`list`、`ping`、`cancel`、`invoke`，全局参数位置不限，未指定时从状态文件读取连接信息。
 
-## 快速开始
+## 下载与安装（发行版）
+
+无需编译，直接下载最新发行版：**[Releases · v1.0.0](https://github.com/Qingyi0/dsh-agent-bridge/releases/tag/v1.0.0)**
+
+| 资产 | 平台 | 运行时依赖 | 说明 |
+|---|---|---|---|
+| `dsh-agent-bridge-v1.0.0-win-x64.zip` | Windows 10/11 x64 | 无（自包含） | 推荐，解压即用 |
+| `dsh-agent-bridge-v1.0.0-win-x64-fdd.zip` | Windows x64 | .NET 8 Runtime | 体积小，适合已装 .NET 8 的机器 |
+| `dsh-agent-bridge-v1.0.0-linux-x64.tar.gz` | Linux x64 | 无（自包含） | 开发、CI 与通道验证 |
+| `SHA256SUMS.txt` | — | — | 全部资产的 SHA-256 校验和 |
+
+Windows 快速体验：
+
+```powershell
+Expand-Archive dsh-agent-bridge-v1.0.0-win-x64.zip
+cd dsh-agent-bridge-v1.0.0-win-x64
+
+.\BridgeAgent.exe --config config\bridge.json        # 终端 1
+.\DeepSeekHarness.Cli.exe status                      # 终端 2
+.\DeepSeekHarness.Cli.exe list
+.\DeepSeekHarness.Cli.exe invoke --adapter sample-adapter --capability sample.echo --params '{"text":"hello"}'
+```
+
+发行包内的 `config/bridge.json` 已预置 `AdapterHost.exe` 与 `adapters/SampleAdapter.dll` 的相对路径；`--selftest` / `--verify` / `--stress` 也可直接在解压目录运行。发行说明与资产清单见 [docs/releases/v1.0.0.md](docs/releases/v1.0.0.md)，变更记录见 [CHANGELOG.md](CHANGELOG.md)。
+
+## 快速开始（从源码）
 
 要求：**.NET SDK 8.0.428**（`global.json` 已锁定，`rollForward: latestPatch`）、Windows 10/11 运行，Linux/macOS 可编译（`EnableWindowsTargeting=true`）但 UIA/COM/托盘等只能在 Windows 实测。
 
@@ -131,8 +156,8 @@ DeepSeekHarnessBridge/
   "external_adapters": [
     {
       "id": "sample-external",
-      "host_path": "../src/DeepSeekHarness.Bridge.AdapterHost/bin/Debug/net8.0/DeepSeekHarness.Bridge.AdapterHost.dll",
-      "adapter_path": "../src/DeepSeekHarness.SampleAdapter/bin/Debug/net8.0/DeepSeekHarness.SampleAdapter.dll",
+      "host_path": "../src/DeepSeekHarness.Bridge.AdapterHost/bin/Debug/net8.0/AdapterHost.dll",
+      "adapter_path": "../src/DeepSeekHarness.SampleAdapter/bin/Debug/net8.0/SampleAdapter.dll",
       "enabled": true,
       "restart_on_crash": true,
       "max_restarts": 3

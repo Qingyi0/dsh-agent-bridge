@@ -18,8 +18,8 @@
   "external_adapters": [
     {
       "id": "sample-external",
-      "host_path": "../src/DeepSeekHarness.Bridge.AdapterHost/bin/Debug/net8.0/DeepSeekHarness.Bridge.AdapterHost.dll",
-      "adapter_path": "../src/DeepSeekHarness.SampleAdapter/bin/Debug/net8.0/DeepSeekHarness.SampleAdapter.dll",
+      "host_path": "../src/DeepSeekHarness.Bridge.AdapterHost/bin/Debug/net8.0/AdapterHost.dll",
+      "adapter_path": "../src/DeepSeekHarness.SampleAdapter/bin/Debug/net8.0/SampleAdapter.dll",
       "enabled": true,
       "restart_on_crash": true,
       "max_restarts": 3

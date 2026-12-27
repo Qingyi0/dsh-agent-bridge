@@ -1,7 +1,7 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <AssemblyName>DeepSeekHarness.Bridge.Agent</AssemblyName>
+    <AssemblyName>BridgeAgent</AssemblyName>
     <Description>BridgeAgent: the per-user desktop-session broker process.</Description>
   </PropertyGroup>
   <ItemGroup>

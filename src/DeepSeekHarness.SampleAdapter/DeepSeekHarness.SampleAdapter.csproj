@@ -1,6 +1,6 @@
 <Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <AssemblyName>DeepSeekHarness.SampleAdapter</AssemblyName>
+    <AssemblyName>SampleAdapter</AssemblyName>
     <Description>Reference external adapter DLL implementing IAdapter.</Description>
   </PropertyGroup>
   <ItemGroup>
