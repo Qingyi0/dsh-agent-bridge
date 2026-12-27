@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>DeepSeekHarness.Bridge.Contracts</AssemblyName>
+    <Description>Shared protocol, transport, client and adapter contracts for DeepSeekHarness Bridge.</Description>
+  </PropertyGroup>
+</Project>
