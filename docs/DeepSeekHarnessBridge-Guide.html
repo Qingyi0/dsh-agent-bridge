@@ -1,0 +1,939 @@
+<!DOCTYPE html>
+<html data-page-node-id="MWuoYoZQYYUPlGSva1fztb" lang="zh-CN">
+<head data-page-node-id="2K89N6Lzm0wKKMvIu8ljMS">
+<script data-page-node-id="nEOQnYvxSP52RLvFCu0LM1" src="/page/page_comm/inject.js"></script>
+<meta data-page-node-id="cTKYIYhIHqFocaROU8eTWp" charset="UTF-8">
+<meta data-page-node-id="37ngfujwPqLmyq7wNM0BDF" content="width=device-width, initial-scale=1.0" name="viewport">
+<title data-page-node-id="soNiJiJkhwgeLuwQCYKuve" data-pnid-children="a4WtQniPcZpQiU6yZ8ufjR">DeepSeekHarness Bridge · 完整指南与编译教学</title>
+<style data-page-node-id="sJPgPL57z8tGIFr3XsWEEI" data-pnid-children="psT5PyzWtrxplZBogAtK0Q">
+  :root{
+    --bg:#0b1020; --bg2:#121a30; --card:#151d34; --card2:#1b2540;
+    --line:#26314f; --txt:#e6ecff; --muted:#9aa9c9; --dim:#6f7fa6;
+    --accent:#5b8cff; --accent2:#7c6cff; --ok:#37d39b; --warn:#ffb454; --err:#ff6b7a;
+    --mono:"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+       background:var(--bg);color:var(--txt);line-height:1.7;-webkit-font-smoothing:antialiased}
+  a{color:var(--accent);text-decoration:none}
+  a:hover{text-decoration:underline}
+
+  /* 布局 */
+  .layout{display:flex;max-width:1500px;margin:0 auto}
+  .sidebar{position:sticky;top:0;height:100vh;width:260px;flex:0 0 260px;overflow-y:auto;
+    background:var(--bg2);border-right:1px solid var(--line);padding:22px 14px 40px}
+  .sidebar h2{font-size:15px;margin:0 0 4px;padding:0 10px;letter-spacing:.5px}
+  .sidebar .sub{font-size:11px;color:var(--dim);padding:0 10px 14px;border-bottom:1px solid var(--line);margin-bottom:12px}
+  .sidebar a{display:block;color:var(--muted);font-size:13px;padding:6px 10px;border-radius:7px;margin:2px 0}
+  .sidebar a:hover{background:var(--card2);color:var(--txt);text-decoration:none}
+  .sidebar a.active{background:linear-gradient(90deg,rgba(91,140,255,.22),rgba(91,140,255,0));color:#fff;
+    border-left:2px solid var(--accent);padding-left:8px}
+  .main{flex:1;min-width:0;padding:0 44px 100px}
+
+  /* 顶部 */
+  header.hero{padding:58px 0 36px;border-bottom:1px solid var(--line);margin-bottom:36px}
+  .badges{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+  .badge{font-size:12px;padding:4px 11px;border-radius:20px;background:var(--card);border:1px solid var(--line);color:var(--muted)}
+  .badge.g{color:var(--ok);border-color:rgba(55,211,155,.35)}
+  h1{font-size:40px;line-height:1.25;margin:0 0 14px;background:linear-gradient(100deg,#fff,#8fb4ff 60%,#b39bff);
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .lead{font-size:17px;color:var(--muted);max-width:860px}
+  .kv{display:flex;flex-wrap:wrap;gap:26px;margin-top:26px}
+  .kv div{font-size:13px;color:var(--muted)}
+  .kv b{display:block;font-size:22px;color:var(--txt);font-family:var(--mono)}
+
+  /* 章节 */
+  section{margin:0 0 56px;scroll-margin-top:20px}
+  h2.sec{font-size:26px;margin:0 0 6px;padding-bottom:12px;border-bottom:1px solid var(--line)}
+  h2.sec .n{color:var(--accent);font-family:var(--mono);font-size:18px;margin-right:10px}
+  .secdesc{color:var(--muted);font-size:14px;margin:12px 0 24px}
+  h3{font-size:18px;margin:30px 0 12px;color:#cfe0ff}
+  h4{font-size:15px;margin:20px 0 8px;color:var(--muted)}
+  p{margin:10px 0}
+
+  /* 卡片 / 表格 */
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 22px;margin:16px 0}
+  .grid{display:grid;gap:14px}
+  .g2{grid-template-columns:repeat(2,1fr)} .g3{grid-template-columns:repeat(3,1fr)}
+  table{width:100%;border-collapse:collapse;margin:14px 0;font-size:13.5px}
+  th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{color:var(--muted);font-weight:600;font-size:12px;letter-spacing:.4px;text-transform:uppercase;background:rgba(255,255,255,.02)}
+  tr:last-child td{border-bottom:none}
+  code{font-family:var(--mono);font-size:.92em;background:rgba(91,140,255,.1);color:#a9c6ff;padding:1px 6px;border-radius:5px}
+  .tag{display:inline-block;font-size:11px;padding:2px 8px;border-radius:5px;font-family:var(--mono)}
+  .t-ok{background:rgba(55,211,155,.14);color:var(--ok)}
+  .t-w{background:rgba(255,180,84,.14);color:var(--warn)}
+  .t-e{background:rgba(255,107,122,.14);color:var(--err)}
+  .t-a{background:rgba(91,140,255,.14);color:#93b4ff}
+
+  /* 架构图 */
+  .arch{background:linear-gradient(180deg,var(--card),var(--bg2));border:1px solid var(--line);border-radius:14px;padding:26px;text-align:center}
+  .layer{border:1px solid var(--line);border-radius:10px;padding:14px 18px;margin:8px auto;max-width:720px;background:var(--card2)}
+  .layer b{display:block;font-size:15px;color:#fff}
+  .layer span{font-size:12.5px;color:var(--muted)}
+  .arrow{color:var(--accent);font-family:var(--mono);font-size:13px;margin:2px 0}
+  .layer.l1{border-color:rgba(91,140,255,.5)} .layer.l2{border-color:rgba(124,108,255,.6)} .layer.l3{border-color:rgba(55,211,155,.45)}
+
+  /* 代码块 */
+  .code{position:relative;background:#0b1224;border:1px solid var(--line);border-radius:10px;margin:14px 0;overflow:hidden}
+  .code .bar{display:flex;align-items:center;justify-content:space-between;padding:8px 14px;background:rgba(255,255,255,.03);
+    border-bottom:1px solid var(--line);font-size:11px;color:var(--dim);font-family:var(--mono)}
+  .code pre{margin:0;padding:16px 18px;overflow-x:auto;font-size:13px;line-height:1.6}
+  .code code{background:none;padding:0;color:var(--txt);font-size:13px}
+  .copy{background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:6px;padding:3px 10px;
+    font-size:11px;cursor:pointer;font-family:var(--mono)}
+  .copy:hover{border-color:var(--accent);color:#fff}
+  .copy.done{color:var(--ok);border-color:var(--ok)}
+  .k{color:#c792ea}.s{color:#a5d6a7}.c{color:#5c6a8a;font-style:italic}.n{color:#f7b267}.f{color:#82aaff}
+
+  /* 编译教学步骤 */
+  .steps{position:relative;margin-left:8px;padding-left:34px;border-left:2px solid var(--line)}
+  .step{position:relative;margin-bottom:30px}
+  .step::before{content:attr(data-n);position:absolute;left:-47px;top:0;width:26px;height:26px;border-radius:50%;
+    background:var(--accent);color:#fff;font:700 12px/26px var(--mono);text-align:center;box-shadow:0 0 0 5px var(--bg)}
+  .step h3{margin:0 0 6px}
+  .step .goal{font-size:13.5px;color:var(--muted);margin-bottom:10px}
+  .check{background:rgba(55,211,155,.07);border-left:3px solid var(--ok);padding:10px 14px;border-radius:0 8px 8px 0;
+    font-size:13px;color:#c8f5e4;margin-top:8px}
+  .check b{color:var(--ok)}
+  .note{background:rgba(255,180,84,.07);border-left:3px solid var(--warn);padding:10px 14px;border-radius:0 8px 8px 0;
+    font-size:13px;color:#ffe0b2;margin:10px 0}
+
+  /* 流程条 */
+  .flow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:18px 0;font-family:var(--mono);font-size:12px}
+  .flow span{background:var(--card2);border:1px solid var(--line);padding:7px 12px;border-radius:7px}
+  .flow i{color:var(--accent);font-style:normal}
+
+  /* tab */
+  .tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:18px 0 0;flex-wrap:wrap}
+  .tab{background:none;border:none;color:var(--muted);padding:9px 16px;font-size:13px;cursor:pointer;border-bottom:2px solid transparent}
+  .tab.active{color:#fff;border-bottom-color:var(--accent)}
+  .panel{display:none}.panel.on{display:block}
+
+  ul.clean{padding-left:20px} ul.clean li{margin:7px 0;color:var(--muted)}
+  ul.clean li b{color:var(--txt)}
+  .foot{border-top:1px solid var(--line);padding-top:24px;color:var(--dim);font-size:12px}
+  .top-btn{position:fixed;right:22px;bottom:22px;width:40px;height:40px;border-radius:50%;background:var(--accent);
+    color:#fff;border:none;font-size:18px;cursor:pointer;display:none;box-shadow:0 6px 22px rgba(0,0,0,.4)}
+  @media(max-width:980px){.sidebar{display:none}.main{padding:0 20px 60px}h1{font-size:30px}.g2,.g3{grid-template-columns:1fr}}
+</style>
+</head>
+<body data-page-node-id="TcKMacfgDi05YUHprklV6M">
+<div data-page-node-id="mwz1hDlYSErorlVhul14T5" class="layout">
+<nav data-page-node-id="D3PA6ANcbPIqwHaYILIwso" class="sidebar">
+  <h2 data-page-node-id="5lbtHi095bmh3E5er4IwhJ"><!--pnid:TuesCFPajyrLGlCaaqZOko-->Bridge 指南</h2>
+  <div data-page-node-id="XjHWv38P0CYDYttGJnAMn2" class="sub"><!--pnid:hMo1Mf536igeOpstjHHmCL-->v1.0 · 单文件离线文档</div>
+  <a data-page-node-id="nXrLCkJWNGTbKLjYX4l8hI" href="#overview"><!--pnid:EB1LM2VTqHEJoC3xGcq1oN-->1. 项目概览</a>
+  <a data-page-node-id="vcULeLwsHlyacqjXZNe5DH" href="#architecture"><!--pnid:UcneeYAPCvDVEMzlkjexCq-->2. 三层架构</a>
+  <a data-page-node-id="ZhRdqRv9TwQpVnhjRrJZH6" href="#build"><!--pnid:JmC97smpIfawW6IxebreH7-->3. 编译流程教学 ★</a>
+  <a data-page-node-id="iL4AjnK9Fzqpf5YA9LprXt" href="#structure"><!--pnid:3xTFJGtPLIzruw5mQYo8eD-->4. 源码结构</a>
+  <a data-page-node-id="cVXTK3PgHVCXQomm2iihI2" href="#protocol"><!--pnid:HWzCANKN0ONpxesQ5SmFdu-->5. 通信协议</a>
+  <a data-page-node-id="7h1ghhJszb8iLjyEyBjBw7" href="#errors"><!--pnid:DglzFY5Hn4BPETbl8ZvRwn-->6. 错误码表</a>
+  <a data-page-node-id="Kjvsifs7qv531IayurCbMH" href="#events"><!--pnid:2I2WXN4MQjZ3kAPC3wtZpM-->7. 事件与策略</a>
+  <a data-page-node-id="Bz8vDAsz3frGHISfR0huTx" href="#config"><!--pnid:ziQImOXtpFJvYk1TbzBpZ8-->8. 配置说明</a>
+  <a data-page-node-id="9Ns4JInmmkRZdzr0z65sF2" href="#plugin"><!--pnid:0EweIyt5B33DTYhqt5LAwa-->9. L1 插件接入</a>
+  <a data-page-node-id="JjROutpP6mDnHMWfH2VdJb" href="#adapter"><!--pnid:0JMnUNPvbHkwoftFPau9dw-->10. L3 适配器开发</a>
+  <a data-page-node-id="QvZWxJdmBII2IpVt2kwpvB" href="#verify"><!--pnid:fVS0oqNqhPgNImtapfV1DL-->11. 验证体系</a>
+  <a data-page-node-id="OhPHVL2Gm7gUtEwuQpwRoG" href="#fixes"><!--pnid:9Now9mhTvFuokxeBigQYTi-->12. 已修复缺陷</a>
+  <a data-page-node-id="q0SOkrsvkg0fOHV6x5kGy2" href="#deploy"><!--pnid:Tuf9QOiyv2KE8zkYdJFD2H-->13. 部署与排障</a>
+  <a data-page-node-id="jGDDD2vm97cDf6vLwRm1GR" href="#faq"><!--pnid:zUJyOq8Uvd2y23lv0INa4P-->14. FAQ</a>
+</nav>
+
+<main data-page-node-id="47AV2ddRmF0GAutOc7MmmW" class="main">
+<header data-page-node-id="19fGxbyDmCB2utQ55bkkNh" class="hero">
+  <div data-page-node-id="JyvlrsH2IDV1e35SlRdEwQ" class="badges">
+    <span data-page-node-id="XnPKN8uiGFuA91Y2ZeCPKE" class="badge g"><!--pnid:zD0fE46niV6v1pNfyMGtfb-->● 构建 0 Warning / 0 Error</span>
+    <span data-page-node-id="d8anJll2GBgN4e4byoEI5D" class="badge g"><!--pnid:4kNZTunhHmTFLx8mzSnukg-->● 自检 10/10</span>
+    <span data-page-node-id="l8KqZ7v4WHjzElmHpuIeyR" class="badge g"><!--pnid:qUb09g7RpLF1RQd5GK14Am-->● 契约 20/20</span>
+    <span data-page-node-id="u7c3EHRSRcECcSAZVq2Rpz" class="badge g"><!--pnid:mp9RFno3it1CrJFv7vYXWP-->● 压力 8/8</span>
+    <span data-page-node-id="V9KW6t9lUdx9p533r2iKaI" class="badge"><!--pnid:38lJveI5QdnQihmVSbXYcv-->协议 v1.0</span>
+    <span data-page-node-id="swZg5tZLcteK6ysNgWh4Nm" class="badge"><!--pnid:B7mUJGTnDPYzt1btxIHmbb-->.NET 8 / net8.0</span>
+  </div>
+  <h1 data-page-node-id="YKSqjFmlZMWCMFJVNJINp4"><!--pnid:IV3nuzuwkhFxEK2VdyErbr-->DeepSeekHarness Bridge<br data-page-node-id="u8aw00e1btEhMnonWbiXwr"><!--pnid:KNuDkcWaPUdtbGup7kQcPs-->完整指南与编译教学</h1>
+  <p data-page-node-id="a06gYWPazXMdpr79dlZROr" class="lead"><!--pnid:ZjZ0AA5EzCZnrBbIpZIvaS-->连接 DeepSeekHarness 与 Windows 任意软件的三层桥接插件。本页囊括架构设计、数据接口契约、编译部署教学、L1 插件与 L3 适配器开发方案，以及全部验证结果。所有命令均来自实际工程并经过验证。</p>
+  <div data-page-node-id="7B73uSCfuUj4WxM71EB7vf" class="kv">
+    <div data-page-node-id="dJIzEUXZ85FY6K4fmRjJwB"><b data-page-node-id="jLmb8EGbMnzYoZjD4oX2tV"><!--pnid:2q7Fqyoa5r9rSTLXTg684M-->3</b><!--pnid:RAUv7PJOioorDU3h2tuLtv-->通信层级</div>
+    <div data-page-node-id="n2fSVAdA7CFv99ClS6Q7xV"><b data-page-node-id="F3S6Yu0yf3S9lcIBvrQIDR"><!--pnid:4QsmUQbsGrO8RZTbHODTLn-->13</b><!--pnid:A23hGvVgl6CQE9kpzYLTgi-->标准错误码</div>
+    <div data-page-node-id="ER4TnofOKe9LDCF9zRKQp2"><b data-page-node-id="6irM0ywBoulPVcB99vp2ZC"><!--pnid:jYSUlBWX6MNY8lI43yUjE0-->13</b><!--pnid:zTKJX90JMZKTANFpd2Bclc-->消息类型</div>
+    <div data-page-node-id="p07qOQlFGDp9qtg9le5pZG"><b data-page-node-id="uSsdN1Yd92ZI4CZasHxo5L"><!--pnid:qqAvSlkuQvQWJ23v7xzllv-->7</b><!--pnid:G8ByJN69CojpPAvt5wfBcC-->事件类型</div>
+    <div data-page-node-id="p2O1cQ0DoIJfuoiSkXoVoe"><b data-page-node-id="8CrO4Rx8X096HnsKIcfSAU"><!--pnid:CorI5x7D0Y43gTQ4yqxPvo-->6</b><!--pnid:ZOBY1ftTPTMoD1LHnxs2ef-->.NET 项目</div>
+    <div data-page-node-id="iCi7XjORrZIZQ1so9H6RH4"><b data-page-node-id="TwJpGI3e0TEF5y6IfQ3Tin"><!--pnid:YguQtay2TNdoyr3ESPtzhy-->4</b><!--pnid:POobNutI1JNBEozf0cU7tl-->L1 接入方案</div>
+  </div>
+</header>
+
+<!--pnid:1Pf7K7l4kMMJlbNNLuo8wC--><!-- 1 概览 -->
+<section data-page-node-id="4NVWQzCWmAQhzz0g9TdzCU" id="overview">
+  <h2 data-page-node-id="Bc2X11dpTcpgE9GqJas9QR" class="sec"><span data-page-node-id="2pwT7aMqmztdNzqyTCg4wY" class="n"><!--pnid:AqjpYisdpwVm7N9QzRQK9U-->01</span><!--pnid:v0TRX7oiC0SxXUEDDZfhRV-->项目概览</h2>
+  <p data-page-node-id="TaGJAOQh0qzneooDUJmLSW" class="secdesc"><!--pnid:Uq06N07yGmWCZMB3w3JV02-->核心思路：不让模型直接操控软件，而是通过「Harness 插件 → Bridge → 适配器」三层解耦，同时支持有 API 的软件和只能操作界面的软件。</p>
+  <div data-page-node-id="ERAFdC6Jx393RMn2CnvHdS" class="grid g3">
+    <div data-page-node-id="FMP9w2EHCXGLSYS7OtwVNa" class="card"><h3 data-page-node-id="5nwMyOsRQUsehkkrjrwqdG" style="margin-top:0"><!--pnid:n2SCC1hu125TT7qdrwlQ17-->L1 · Harness 插件</h3><p data-page-node-id="LY3P5x9jKjhuoIpbGMG0wc" style="color:var(--muted); font-size:13.5px"><!--pnid:IRzgt3920xyQO0pp5EBZgt-->工具注册、参数校验、结果转换。把模型工具调用转成统一 <code data-page-node-id="j1rJA0e6iAoXbypBEMf2M3" data-pnid-children="pJBvw10d5wXjCnHoYoc6Zh">invoke</code><!--pnid:mr5ZUjE47H8aHJq5KxW10l-->，不找窗口不点按钮。</p></div>
+    <div data-page-node-id="ipaKdc8pl1khz8PMNoiehV" class="card"><h3 data-page-node-id="YHAm8aQ8gMbIz1usgXQboj" style="margin-top:0"><!--pnid:4JMM5N6UKZHIC8sjxwn6Nu-->L2 · Bridge Agent</h3><p data-page-node-id="xs1t0WEELJgp2dAZx0mKQE" style="color:var(--muted); font-size:13.5px"><!--pnid:QUc1eOAgZc0N9KDNsrbMNp-->鉴权、路由、队列、超时、取消、幂等、确认、事件、审计。<b data-page-node-id="1Cs8t8XeZANKP4ws8sdZHk"><!--pnid:3D5yv4xVxpzyeBTsaAEKyp-->不写 <code data-page-node-id="XRbit0S0H7DAAcGFVeZpcK" data-pnid-children="nxJZudcL7Q62Oj3Sgz970B">if app == xxx</code></b><!--pnid:ZGs4PgLm5zmRPAtglo8nkl-->，只按 manifest 路由。</p></div>
+    <div data-page-node-id="Q47RWRVRYfR4LsMvjxAwLb" class="card"><h3 data-page-node-id="ROLdHfqqY3QP9BOsfbIUpu" style="margin-top:0"><!--pnid:4Gh4epU3oq5MFM6jeWWeAV-->L3 · 应用适配器</h3><p data-page-node-id="KCqL8fxtJbLnsXAkIbW88U" style="color:var(--muted); font-size:13.5px"><!--pnid:bX59CroKLn9yaafW7aNA0g-->COM / CLI / UIA / Win32 / OCR 真正操作软件。不关心 Harness 协议，只实现 <code data-page-node-id="HcC0fXfWexyeTUvZTvhs3e" data-pnid-children="v9QcwWqBIHwl0qL93XdSFW">IAdapter</code><!--pnid:wVOZnNS9ui61rMS1vHYWil-->。</p></div>
+  </div>
+  <div data-page-node-id="DKNXSNeRJDwNqot6G5nJKw" class="card">
+    <h4 data-page-node-id="GWnZ7FDUlhPYXKIXrdW7TF"><!--pnid:9FAvEbZ4vVaPjWli0qQLBk-->Bridge 内部七大模块</h4>
+    <table data-page-node-id="5G8VaI739G1MteNlaOSHfo">
+      <tr data-page-node-id="t3yF2WAyw9yv8eUQeQHmV5"><th data-page-node-id="A09F0kVyNKRIzeN29C7Pav"><!--pnid:McKw5ssxSC8dK1zlSBNrmN-->模块</th><th data-page-node-id="x3VNddnfZyTfBeH7rTJ1IT"><!--pnid:a662KXMXmLgTyT913Mgbce-->职责</th></tr>
+      <tr data-page-node-id="O8uqqzy6fjr1OcOmzknrFz"><td data-page-node-id="E0sjy213o3iyCskndhAqPZ"><code data-page-node-id="tc8oRHynjNvn4JXBALa0LF" data-pnid-children="CihhdWXjnXc0LDQrqxIkVl">Transport</code></td><td data-page-node-id="ymtRsKfaCeVt3bORSYFEtS"><!--pnid:LXidiewO5BqfpuUkfGJnim-->Named Pipe 监听、握手、分帧、心跳、断线重连；Windows 下按当前用户设置 Pipe ACL</td></tr>
+      <tr data-page-node-id="LmvoVVsHo9dEpdkmO0ML9v"><td data-page-node-id="dqTnPkHaNVB2kBX1km1Yua"><code data-page-node-id="NLJeTyPYDBmdYMjwJov6wg" data-pnid-children="ZLdQVgzZfE0xirmIcEqHkJ">Protocol</code></td><td data-page-node-id="Z5crMLWteIPok6Tci2Vi1N"><!--pnid:1ZRgD8xEGMKK0sH8P7Yo4y-->消息定义、契约校验、版本兼容、错误码</td></tr>
+      <tr data-page-node-id="rXJyFd3ODeonC2wkv2rWSv"><td data-page-node-id="q26Po3L8DrpejilWDHHpYm"><code data-page-node-id="WjTqIvkUlijZdtQqyYuHcd" data-pnid-children="nEqpRd0rJxobCTOskdaDGA">AdapterRegistry</code></td><td data-page-node-id="b1VQ9ITgwTsX1kDtt0xKx1"><!--pnid:cVerN2VUBHSlG3R9nWB15z-->适配器注册、能力清单、健康检查、版本管理</td></tr>
+      <tr data-page-node-id="PfbyYMK1o2pwmhahWomb6N"><td data-page-node-id="tnT1XJuD0sYnHLOjKVE8V7"><code data-page-node-id="roSr8rSaxlo72Lj9SZS4qq" data-pnid-children="ZLnQwxizW1BUwysJ7R65Wq">SessionManager</code></td><td data-page-node-id="1iYqgEDAmxblgY7sYB7InF"><!--pnid:aYAfI6SbZN6clqsVe4b4gT-->窗口、文档、快照版本等会话状态；按窗口串行执行锁（引用计数回收，无泄漏）</td></tr>
+      <tr data-page-node-id="9RE2YiiJzkufFXBweVt7BH"><td data-page-node-id="B4xnOHwDhwmshUehYGeToA"><code data-page-node-id="1On5Ce8o46XzRRkcmPHDAG" data-pnid-children="oQySLICPIaVN3kL7rowpLo">MessageRouter</code></td><td data-page-node-id="HAZALg6ZFXrUaCyvrMwvgb"><!--pnid:YzTGJbSoy5bGSLTnafQUj6-->能力路由、single-flight 幂等、任务队列、超时取消、审计</td></tr>
+      <tr data-page-node-id="rgdlBC6x1aMQdRfJqtZnHt"><td data-page-node-id="c4pPddyEfbvWAujgOVlyez"><code data-page-node-id="ZwViVk2W9L2NdZMkvO05AL" data-pnid-children="ewLeACo0V2yDdEd8HnyNyT">PolicyEngine</code></td><td data-page-node-id="yh1TPZ8WQNo69LDyFyqNR1"><!--pnid:nQA9aBdtnb6hT8wqWgq1rx-->风险分级、应用白名单、高风险动作二次确认</td></tr>
+      <tr data-page-node-id="AXq9sfTzmH4DJ0jxV2ZwuE"><td data-page-node-id="yjOfHuLAL6HyJ8QOntwFdP"><code data-page-node-id="e3SdXNeHUEAFSWyZIFtTAI" data-pnid-children="CNkjcL8xNIlL0oTGCoxLp8">EventBus</code></td><td data-page-node-id="juEgvPa4n10DWETNgHfKSA"><!--pnid:cY51EnQcA3BUXC9QtHdWid-->窗口变化、执行进度、适配器异常事件推回插件</td></tr>
+    </table>
+  </div>
+</section>
+
+<!--pnid:qu8vyzeLV0z34ZfmK6yIEQ--><!-- 2 架构 -->
+<section data-page-node-id="qF9g4CEhPxsKF6kd8TbXwG" id="architecture">
+  <h2 data-page-node-id="61UMhDBdOb8P9oBTA2wUn3" class="sec"><span data-page-node-id="d633tXJaux6ryJs2ScyDzV" class="n"><!--pnid:A2UQlXE2KYSCo3d60euVfW-->02</span><!--pnid:XF82dXIfwk2nlcscHklnV1-->三层架构与通信链路</h2>
+  <div data-page-node-id="pWb1OXox08ovH5WOXLIaZo" class="arch">
+    <div data-page-node-id="gsZdVFuZSZpPCLgXVEJmhV" class="layer l1"><b data-page-node-id="k6dsuFxiSS6hxu2O3Iv5lr"><!--pnid:N17yBoA2OSfW5nzWBpVg6g-->L1 · DeepSeekHarness 插件进程</b><span data-page-node-id="73SB69g2GgZf2tsvOgUip1"><!--pnid:X3df8NOMC0R3VUz1oMtXwf-->Python / Node / C# 客户端 · 工具注册 · 参数校验</span></div>
+    <div data-page-node-id="ghYNcY2vuh6stxi7BNLgbw" class="arrow"><!--pnid:2GzQ0AtxyULnXbFuWmJWVq-->▼ &nbsp;Named Pipe · 4 字节长度 + UTF-8 JSON · 握手鉴权</div>
+    <div data-page-node-id="riif4LTC6PnsYOGxTptWaF" class="layer l2"><b data-page-node-id="t8edM7pOuGipQtoO2v99Qh"><!--pnid:IhkB4CCd63azQfSwC9VaPo-->L2 · BridgeAgent.exe（当前用户桌面会话常驻）</b><span data-page-node-id="Ar4Dqc9KwXYoMI0JtTZuzj"><!--pnid:idQ6vSYSgAV8eBQCZ2Zsed-->Transport / Protocol / Router / Policy / Session / EventBus / Audit</span></div>
+    <div data-page-node-id="h0FSUYremVTLlOnWhhIRlb" class="arrow"><!--pnid:5ogZDik4chdRf8ELbzjf44-->▼ &nbsp;进程内 IAdapter 调用 &nbsp;|&nbsp; AdapterHost.exe（stdin/stdout 逐行 JSON）</div>
+    <div data-page-node-id="8WJQCwROf9KPK1YMsvulie" class="layer l3"><b data-page-node-id="lrmP46ArTXL4pTCB8fZnXV"><!--pnid:rbFHMfHmMfHQwNS9NVcNWl-->L3 · 应用适配器</b><span data-page-node-id="kWLmfceyueNfxkMjk5VtAR"><!--pnid:Yvy1IwEqjnluw0xKXvyE9q-->原生 API / COM → CLI / 文件 → UIA → Win32 / MSAA → OCR 兜底</span></div>
+    <div data-page-node-id="ieDUU5lRlZaQM79h1o90MD" class="arrow"><!--pnid:esqQMDG9iiiXBd3yVd9Sj1-->▼</div>
+    <div data-page-node-id="JzmkaP0OhojfzNT1vWUMZj" class="layer"><b data-page-node-id="sJX5mxG8qq6aksY5A4wbP3"><!--pnid:vHCCGYJa57JELZSwOKwGsa-->Windows 目标软件</b><span data-page-node-id="UnR8frf4QYkx7P75QwxBWD"><!--pnid:6dDW1BkgeDm99RxmQkQi9o-->Office / 浏览器 / 记事本 / 业务系统</span></div>
+  </div>
+  <div data-page-node-id="XSIxNMas08YLOVeB150YVB" class="note"><!--pnid:IXDVHclspVD2rsQpbClsus-->关键约束：Bridge 必须作为<b data-page-node-id="GrhiEcidRCcOe0ADqAdDx4"><!--pnid:MKaDSPJV1YPZAfiwOWonJf-->当前用户桌面会话的常驻程序</b><!--pnid:TfQTeeZ7desfV40bgAyozw-->（托盘/控制台），<b data-page-node-id="LhKhBOyEYYeb1L3YBQMDx8"><!--pnid:7NvDoId9o6Ete2PIzcQPAz-->不要注册为 Windows 服务</b><!--pnid:DRqEDVLBDwJTOcU5fz7W8g-->——服务运行在 Session 0，无法可靠操作用户桌面。</div>
+
+  <h3 data-page-node-id="Ae7nsKrGL6o3ER6hVYa1uc"><!--pnid:GVptvJuX08Ukn8Q3ufioBz-->适配器技术分级（越靠前越稳定）</h3>
+  <table data-page-node-id="ILFSZKaymOXzf7O2giSdFO">
+    <tr data-page-node-id="p8v38xlMFhxRh9OFjVnf76"><th data-page-node-id="Xbz1VeWSRGIgZguCvxGcOc"><!--pnid:qQL4oILDNnWATU15nWYnzb-->级别</th><th data-page-node-id="CIsomAzSx97C3Xbq0F2OHo"><!--pnid:NUflYoRziEffNB9Xftlzkh-->技术</th><th data-page-node-id="0ulWhFq7ISD0dA5fiaAXAe"><!--pnid:yeaRY9iwQaL9Lfzy3BFFW6-->稳定性</th><th data-page-node-id="v3i7Z8U5jmLVttuXUpup7C"><!--pnid:dBb6UZTB6nmHAAJoQxf8NW-->场景</th></tr>
+    <tr data-page-node-id="Vtf19iO81XdGkp1xjJNfIf"><td data-page-node-id="1ipxxRwwCfpFhansyrERT5"><!--pnid:G89btaKZQx8FqlPyjVKBvB-->1</td><td data-page-node-id="tm6A6v9DqKjupLG5q973SS"><!--pnid:GXcb1dAlSWWY9cGRD8tt6c-->原生 API / SDK / COM</td><td data-page-node-id="ca8S3i9G4FkVrhlztmjTOj"><span data-page-node-id="z7XwL0j6nyCXAtdWntMfVI" class="tag t-ok"><!--pnid:DQnrUSHof5NK964SlAX3QC-->高</span></td><td data-page-node-id="BGXt3UDwacjAkmGIZPrMIJ"><!--pnid:IMvTOApoT2GcbQ6x7eFL0R-->Office COM、自有软件接口（首选）</td></tr>
+    <tr data-page-node-id="fkS90hXubfRAZKvaUeRFkg"><td data-page-node-id="eTmdE9DhcCStb2z0YMY4mS"><!--pnid:IjV5wA0zc1HOOjciRQHhMp-->2</td><td data-page-node-id="OYkrGCavRVlqrGQvzpzwXf"><!--pnid:1gD32XNgaY7mY2b8MweqmX-->CLI / 文件导入导出</td><td data-page-node-id="KZ7CndEC7RX9VMWq1epY8N"><span data-page-node-id="sqJbleDivSZ8j8rKkWxd3F" class="tag t-ok"><!--pnid:xN0VHgBg2PANRXYt0JjyKs-->高</span></td><td data-page-node-id="ncPTzbfHRldOmy7xvkstDV"><!--pnid:586W3ujybU1pdtTXQZhPJj-->支持命令行或格式转换的程序</td></tr>
+    <tr data-page-node-id="PycfgG9hDcN7o9KuG5qTi3"><td data-page-node-id="O48z7P8luVDVHZHDZ7w6FD"><!--pnid:JIcbGjM8yr1y0xBKDsOR7N-->3</td><td data-page-node-id="pjNffk9AnOcsWKRhsYAKzH"><!--pnid:CCli2BwtuWPEk2zABDQHdm-->Windows UI Automation</td><td data-page-node-id="gxrwwhkEbI3BNZtIwOPHAS"><span data-page-node-id="tLSEuJnLWMVUgdueTGCHtz" class="tag t-a"><!--pnid:3jlUC0njCRG681TtLD6X7R-->中高</span></td><td data-page-node-id="LDn97djWf4U5oLfgd8qvLn"><!--pnid:AJ1j4QzIUqU6WOCLSLVuYo-->通用 GUI 控件树（主力方案）</td></tr>
+    <tr data-page-node-id="wzTZ1kCmX4n4c5Falfhs9D"><td data-page-node-id="nlGfie9dEnuqGSLj5pBMLk"><!--pnid:7kqAJNUPfDLcP3MXDHpKHf-->4</td><td data-page-node-id="08D1SrM0GWFIXcbW27lOvV"><!--pnid:fhrFLBtay1CLXidS1Whya7-->Win32 消息 / MSAA</td><td data-page-node-id="YfuRt6kDdqIIsDQtyIaJ0z"><span data-page-node-id="Wlu0rdJ2cSQXdhhFo2u3mB" class="tag t-w"><!--pnid:IfunHezYR2J9TEghmCC9c9-->中</span></td><td data-page-node-id="zKorpyiIJBWa28jANDFiau"><!--pnid:LzkmDv79OKnAdYVm6h0iw7-->老程序、无 UIA 实现的界面</td></tr>
+    <tr data-page-node-id="ZuhRJMezeXGYrtEL4HLNCb"><td data-page-node-id="UViOWFpw6b6XujHb7bqrhE"><!--pnid:KljaF0stOtkZK4gMWQWAjB-->5</td><td data-page-node-id="0ykAkAkOReXDjVIVXs2x3W"><!--pnid:nPelDYgWa9PicSRo05rSmG-->截图 + OCR + 坐标点击</td><td data-page-node-id="tPgCZzRAl1GRhNAq9qc8qF"><span data-page-node-id="iTTdVipkigFOuz9qZHRQXT" class="tag t-e"><!--pnid:yO03XZ0ZvCh04LxaiNwcHo-->低</span></td><td data-page-node-id="nLisPRvdo3CPRVZ7UUk1Ak"><!--pnid:ZfWfCRPd9RY8HxOluWskAN-->以上都不可用的最后兜底</td></tr>
+  </table>
+  <p data-page-node-id="7ftbC2Kk2nr52DCPCriinS" style="color:var(--muted); font-size:13.5px"><!--pnid:zjkqexp9NQ8au4xeUn16Oh-->原则：优先暴露 <code data-page-node-id="mYRM9Ki5It1WY75v10S0yl" data-pnid-children="X3VQvM7TjJrjGHq40TGX3y">click_button("保存")</code><!--pnid:GzqYGqkcIAGrow21VQNFnn-->、<code data-page-node-id="5Wh0RnoWWTklUXu8Q2n6re" data-pnid-children="PWDPkHVgHJ9p4tUZPoACYV">set_text(...)</code><!--pnid:TkJWxADWAJO2738uxfA6FR--> 这类语义动作，不要把屏幕坐标直接暴露给模型。</p>
+</section>
+
+<!--pnid:430q97Lty77wftJYOROOfI--><!-- 3 编译教学 -->
+<section data-page-node-id="SsHGWdSlTE70HgqB5ECh0W" id="build">
+  <h2 data-page-node-id="kKY8y9fTkL5su3wbcd1Qcy" class="sec"><span data-page-node-id="HfEr5HH0WPgaMztQ96YJR1" class="n"><!--pnid:OowFzR1t0RGb1eGM28BqSK-->03</span><!--pnid:NEprZqVwZIaEYGshB9fI1z-->编译流程教学 ★</h2>
+  <p data-page-node-id="jipWZQmmHWFsZWOYaWln1T" class="secdesc"><!--pnid:kGxmavBZ4J98WSCVS2v2I1-->从一份源码到可在 Windows 本机运行的 BridgeAgent + AdapterHost + 适配器 DLL。点击命令块右上角按钮可一键复制。</p>
+
+  <div data-page-node-id="FM8CnCFwDcy5Wuu9bstZSc" class="flow">
+    <span data-page-node-id="NDK0AGpM3DG4DycASlSIP8"><!--pnid:JJBNO7iN4DjdwhyOXQsLw8-->环境准备</span><i data-page-node-id="snEzNTU0XW528aEeIx8eUI"><!--pnid:wBRr3FAhDWrjxQBoaMJI5y-->→</i><span data-page-node-id="vq95PSR2iK2JW8B672cGcW"><!--pnid:7HbxfzZiU99wcKB16gkvFn-->获取源码</span><i data-page-node-id="7AGGdvxs0NgUHrPwtSQfcf"><!--pnid:1EGMda3mTjoDtNKPlTDOaw-->→</i><span data-page-node-id="Qj68GByYpfhVAzs2MGmW48"><!--pnid:zgilcUPGq5JUeNSH06g2KA-->还原依赖</span><i data-page-node-id="sN8PWLBb83mDwE4wPe1Zvz"><!--pnid:HK72A6jUJQ1em5Pm77PpxS-->→</i><span data-page-node-id="vdJQPA9hygyCRKFZt9bBU4"><!--pnid:hLD8GJvDGyfr864SNSbehR-->编译</span><i data-page-node-id="O3Rep3Z3N80aDRIVqSPcFe"><!--pnid:O9PH4yI4t80A2xrcoPxtqT-->→</i><span data-page-node-id="y8Sw40OpjdN8MOsAgCNCZE"><!--pnid:HgM2RLV0ihIsqUworHiEkm-->三项验证</span><i data-page-node-id="FNlTqvT2mVaH42kUGvoiwg"><!--pnid:F8GiAHXe1jQbr86LHsMPCC-->→</i><span data-page-node-id="utyWbXhiiZ5AgdnP0tqW6i"><!--pnid:6nin6PwU2L097ILLe3uHFt-->发布</span><i data-page-node-id="fOycFj72zP304bg2Dw5E31"><!--pnid:yXFt5DxsIDCL5HGMRsl5zB-->→</i><span data-page-node-id="Jrfn62x6NCrwpykcXf2Aw7"><!--pnid:nb0wFDK5OS8jEwPSlyLtLM-->部署配置</span><i data-page-node-id="pCG2zUsnnidDrAQ2n7LY1Z"><!--pnid:u0Pj4Z3oL52P6h8UPhxUA5-->→</i><span data-page-node-id="Pd4EmT0Bqgzob8eunNN5t7"><!--pnid:nMa0P0n2qqI2J3spg5TNsh-->冒烟测试</span>
+  </div>
+
+  <div data-page-node-id="w1s1DmzjsBl3koV6rN1cn1" class="card">
+    <h4 data-page-node-id="HjI4RL5G1051IiDNfkBKxf" style="margin-top:0"><!--pnid:RFlpMYis5cVZNm4a6sQmax-->前置要求</h4>
+    <table data-page-node-id="iDqfeNEnNH4SBqKKAJZOBQ">
+      <tr data-page-node-id="5StV9fRiuSEjhqu4kx7NkF"><th data-page-node-id="bl2h02svKkS3cuR35TQY1i"><!--pnid:TTKLXbZJG6ieQl6xtgJP7k-->项</th><th data-page-node-id="Prlacv0fuB0gy1nK8o9whI"><!--pnid:lI0hEoohUqN4hzrfeoMLC8-->要求</th><th data-page-node-id="jdufT8m31aFiwcJl2epTii"><!--pnid:yzEQQyNuNvSR6TLl41QLma-->说明</th></tr>
+      <tr data-page-node-id="IInBFTajQgMhUKdETgbi8D"><td data-page-node-id="4hlf30DTigdo4zeHO8p1Wd"><!--pnid:OxzNeiQ9CZhodr29hnSZcj-->SDK</td><td data-page-node-id="l0WfXZyW1sr2rLvp5cZdVe"><!--pnid:tCi0dYU7Ppnh37DLjvTFEX-->.NET 8（锁定 <code data-page-node-id="buAZS1hYc94TS2uiHrvg7r" data-pnid-children="ir0p0947dBxh0r7WoF7Bh1">8.0.428</code><!--pnid:YcVpgYKgbCQIu09mimf6Uo-->，<code data-page-node-id="a3W6CFxRk4ivjaT5IxcajY" data-pnid-children="2TfUreYKLkiwCZQpoh3869">rollForward: latestPatch</code><!--pnid:9YVYhxCbmULMWzx1uSMfow-->）</td><td data-page-node-id="ubBUOyqAyYntzarEXrUMcj"><!--pnid:iwsTl5IEHH60a34tAbgPcW-->见根目录 <code data-page-node-id="iKRsII7TupocuWDZvutPWD" data-pnid-children="DjPIEXeAELEjzRwVaJ9fI7">global.json</code></td></tr>
+      <tr data-page-node-id="yF4hbEPz4fXQbhzhSc5Bm0"><td data-page-node-id="oVjzKQBwILVIXdz8wbgu2C"><!--pnid:Kg8nGBlOp49JYT7FvliRnH-->目标框架</td><td data-page-node-id="CvGhXQzkEgdV1lJAhTjQK6"><code data-page-node-id="NQnpEymAd7kOH4hMmfaHmL" data-pnid-children="OrNB0OqLNvrFUuNbaWJliJ">net8.0</code><!--pnid:uD13oepMfAV1eekZRcIx3V-->（6 个项目统一）</td><td data-page-node-id="rp7fb3P3kqSo5RJwLNlFIa"><!--pnid:5XVH2oNeAxbJcYAGG2IQw4-->见 <code data-page-node-id="w7n5rvQw0ZHabLtefiKLFq" data-pnid-children="PGXG6W5RGdrImyhtLm38v1">Directory.Build.props</code></td></tr>
+      <tr data-page-node-id="uEnuyd8rXtakipvxmr6X9H"><td data-page-node-id="gKNtLRmC5fiGwc2r5TndQu"><!--pnid:6VOoz1VNtvKpkhXH84OTlA-->系统</td><td data-page-node-id="uDcbIrlqKo4q48f2t8AWhs"><!--pnid:OLd9mAlda7ctdejweFr3GM-->Windows 10/11 运行；Linux/macOS 可编译</td><td data-page-node-id="ywWbhxRXEomvcrIGEz71GI"><code data-page-node-id="skhIF7UvEREcMqRwVKVYKC" data-pnid-children="TSYrEPvYOqWK8Qrs3j2a0f">EnableWindowsTargeting=true</code></td></tr>
+      <tr data-page-node-id="5hXG2MNGsiVMaEl8uTMOvk"><td data-page-node-id="i6rcSWZBSw0TNrtq5hA1Lt"><!--pnid:rpjGOTBIAOiVLZoOQNmp3v-->网络</td><td data-page-node-id="j3VSsOGbhup6Mt7C2BQCei"><!--pnid:2wQqv87wjn6mG56kEjWdo9-->首次需访问 NuGet</td><td data-page-node-id="Im3DeRh9n1tRL4zsYHTny8"><!--pnid:cBcalvEZV9w4GPWVBC2vhw-->还原 Logging.* 与 System.IO.Pipes.AccessControl</td></tr>
+    </table>
+    <div data-page-node-id="cL4phNXm24jzGwt28A8tSa" class="note"><!--pnid:UvIhemqGDpah2VfmECTyjf-->跨平台可编译，但 <b data-page-node-id="mmuLwgAjds1s0mVNA9IHl8"><!--pnid:TRpP85YKbz6y428zq8wZ1K-->Named Pipe ACL、UIA/COM、托盘等运行时行为只能在 Windows 实测</b><!--pnid:sW40moDe1b6qJCvLrWLySw-->。</div>
+  </div>
+
+  <div data-page-node-id="e2pALYxKqYprSD2JPDsw7U" class="steps">
+    <div data-page-node-id="gzste5VnITAkujAwrs0tf8" class="step" data-n="0">
+      <h3 data-page-node-id="h3VrSr8qIEDDpXDR2O2jfC"><!--pnid:m8qxGMtYA19WQBAV9skVA4-->确认 SDK 版本</h3>
+      <div data-page-node-id="DeDDAe4jtNcIE87YhCJwTR" class="goal"><!--pnid:LWWX7weCBPB5hqwmtDQnmf-->目标：确认本机有 .NET 8 SDK，且版本不低于 8.0.428。</div>
+      <div data-page-node-id="kLzOnKHuYi8UxTRmZvcVtB" class="code"><div data-page-node-id="Q7N0tbgua7URgXXjcqRKol" class="bar"><span data-page-node-id="p7ATe2aRpU2g3CDjnbxjCP"><!--pnid:iRy55mPIlLA2CDmtR9sr1O-->bash / powershell</span><button data-page-node-id="uNGIeC13hkvbvBo87SsRPs" class="copy"><!--pnid:wtailLfI1GmobR0E7YBpjC-->复制</button></div><pre data-page-node-id="Q9xekn33UBleced30Pp39Q"><code data-page-node-id="cbfTcEjcy0H9ysKvIs118u" data-pnid-children="ikIMvXvRP2Li8zt1fpbu2N">dotnet --list-sdks
+dotnet --version</code></pre></div>
+      <div data-page-node-id="xYIdqSz7uQWCnkdhs5KeNk" class="check"><b data-page-node-id="b0CPlPaNqA5tWzkOPcfRDH"><!--pnid:gpbeweS8NsoFcEht7EBNY9-->检查点：</b><!--pnid:BVFgAvNbXbHfBebt02oary-->显示 8.0.x（≥8.0.428）。若版本更低，安装 .NET 8 SDK 或调整 <code data-page-node-id="USOPOz2rQkP0fgSF1hGlW7" data-pnid-children="uicZvXCcgdjHisHI7IeauT">global.json</code><!--pnid:U3bUwDy4WMqkU4vEXGSLpC--> 的 version。</div>
+    </div>
+
+    <div data-page-node-id="OP3k5MAt3g3zQyiX86EPML" class="step" data-n="1">
+      <h3 data-page-node-id="GyRQFdI00wh5RUqES6GL5m"><!--pnid:jNeSL9qvReoVyEkzVhP1kZ-->安装 SDK（如未安装）</h3>
+      <div data-page-node-id="0TdFnL1BrWQz5lp3w1b3RC" class="goal"><!--pnid:4P1LmTnwatyjIoiOIfpO2s-->Windows 推荐 winget；Linux / macOS 用官方脚本。</div>
+      <div data-page-node-id="d2T1b7H7vDGwR7Nc8VW8RB" class="code"><div data-page-node-id="QIn40kMgf6mlkj2lI7TsEG" class="bar"><span data-page-node-id="UZcvqqkzGiL0q12TqrngNe"><!--pnid:vhhKWaprLQ85Ylg9RT9DsS-->Windows (PowerShell)</span><button data-page-node-id="GnJiJgPieIhcYBgWLslxyV" class="copy"><!--pnid:UV0mloP180DFxmUMJm55e6-->复制</button></div><pre data-page-node-id="ioko7pYDFDibBz65gZK2e8"><code data-page-node-id="q7cVRsEUiZEggJMfuYhgVN" data-pnid-children="lyZL5k4CwQUCghl1Kg72sI">winget install Microsoft.DotNet.SDK.8
+dotnet --version</code></pre></div>
+      <div data-page-node-id="1F7O7pzkkqcgXqZ03GuBBe" class="code"><div data-page-node-id="LcL2cuMXKzmurMbEYuMxzO" class="bar"><span data-page-node-id="UhNyx7LH4dEAPC6TKJ2ct9"><!--pnid:LKdVARifeMN7JwU679yoHB-->Linux / macOS</span><button data-page-node-id="QLvo62N3ncAYkeglRiJ0gE" class="copy"><!--pnid:7DS998pNBHtMZxTcrVnB3N-->复制</button></div><pre data-page-node-id="IE6KvH40pmuB8ns1NWe87r"><code data-page-node-id="affWFTPTWOLhjtkv2h4P8C" data-pnid-children="EheVO8CYK7OXjTCMkm1ebS">curl -fsSL https://dot.net/v1/dotnet-install.sh -o /tmp/dotnet-install.sh
+chmod +x /tmp/dotnet-install.sh
+/tmp/dotnet-install.sh --channel 8.0 --install-dir /usr/share/dotnet --no-path
+export PATH="$PATH:/usr/share/dotnet"
+dotnet --list-sdks</code></pre></div>
+    </div>
+
+    <div data-page-node-id="TtkREHwoBdYjJ9fBmbKbTF" class="step" data-n="2">
+      <h3 data-page-node-id="23DyVejVLG8c7tq2X0ZzDf"><!--pnid:iX5WZjycb892aPcNKM9vh8-->获取源码并进入目录</h3>
+      <div data-page-node-id="xgWKOhWeR2uOmrWYFwIaqy" class="code"><div data-page-node-id="XKiogpZ6IG7iKmRMUEHvVk" class="bar"><span data-page-node-id="64eDQPN0J4FIMlbifQDKlN"><!--pnid:3h8yJvwiYdX2q8w08T10cT-->bash</span><button data-page-node-id="ltsd8rYByidhBVcn3VZaiP" class="copy"><!--pnid:QNOk5JA3T8vj5F8sMZJKhN-->复制</button></div><pre data-page-node-id="bWqWVglkNK8DAI38OZF8KF"><code data-page-node-id="1aQgiwKp5XfXl42ygjqEQe" data-pnid-children="UyCCrtkk6Z0y7YB30egQEs">unzip DeepSeekHarnessBridge-source.zip -d DeepSeekHarnessBridge
+cd DeepSeekHarnessBridge</code></pre></div>
+    </div>
+
+    <div data-page-node-id="5W7Il908teYNvAwe85BSSl" class="step" data-n="3">
+      <h3 data-page-node-id="v1G4993ifPIbiG51nAMbxx"><!--pnid:zxlo6FuX2glSPOy3L5uQmf-->还原依赖并编译</h3>
+      <div data-page-node-id="7rkad70HxriKtC4tH1GJVp" class="goal"><!--pnid:t0CmWIECQ9w8I5qWGern87-->先 restore（首次或 csproj 变更后），再 build。单项目构建会自动级联依赖。</div>
+      <div data-page-node-id="WLkMdjgFb5y856edqmDqsK" class="code"><div data-page-node-id="vRRtCmG6GQlEk9FVwAnsis" class="bar"><span data-page-node-id="R1NbUeVM154ECPUCBbPniQ"><!--pnid:io1ZzThK13amDadWv7CY4j-->bash / powershell</span><button data-page-node-id="kVRUCnIXDMGpjkv0O3EdMv" class="copy"><!--pnid:AK2Xf91trebTAqdhudiKQp-->复制</button></div><pre data-page-node-id="uNic4ZKR1h8dQh3NCjxcWO"><code data-page-node-id="P1fDrSZhRtFNutuWFJaagu" data-pnid-children="kUqcj2uAQCHbTIdrTzHzSM">dotnet restore DeepSeekHarnessBridge.sln
+dotnet build DeepSeekHarnessBridge.sln
+dotnet build DeepSeekHarnessBridge.sln -c Release</code></pre></div>
+      <div data-page-node-id="ArZRvkS4M5WK723NOgdo0y" class="check"><b data-page-node-id="6d2hGor527hHIhGOZXJSDY"><!--pnid:BlesFsDHpqS5pPMh2jozVH-->检查点：</b><!--pnid:4mSsSB6StnaWTUy2xGEbPl-->输出 <code data-page-node-id="cwIezdLSyC9zZN2qjD3JHa" data-pnid-children="BGmcUUJsKhylLwrtJrAK7w">0 Warning(s), 0 Error(s)</code><!--pnid:1w9niRkKKtD0ku3fBTqYEE-->。单项目示例：<code data-page-node-id="PcerULotRdAYcDSKgSKRbE" data-pnid-children="LekTyKB3eRkwftbA7mY0D6">dotnet build src/DeepSeekHarness.Bridge.Agent/DeepSeekHarness.Bridge.Agent.csproj -c Release</code><!--pnid:HSyZR6si3JoAESXLqhUcBX-->（自动级联 Agent → Core → Contracts）。</div>
+    </div>
+
+    <div data-page-node-id="uBRFK9umImXJSjvdUMhd24" class="step" data-n="4">
+      <h3 data-page-node-id="3OZuWMsCMmEdq2YfdOMmtW"><!--pnid:JTYoQOII5fB6ad6hM4OK3w-->运行三项验证（必做）</h3>
+      <div data-page-node-id="SglfxZX5cMl4PEfbmHnNho" class="goal"><!--pnid:fmOQx0lOjKT97KVpUZQzC9-->编译成功 ≠ 链路可用。依次跑业务自检、契约验证、并发压力探针。</div>
+      <div data-page-node-id="b0WcYGTE0PiU3gmZ4EG3tE" class="code"><div data-page-node-id="Oyx7hdelqVC6aQHzUZKYdM" class="bar"><span data-page-node-id="4AQRxMvQ4y7fzn5dyt8Bbq"><!--pnid:a5TdYs8U6QYSAM6oZyC9XM-->业务全链路自检（10 项）</span><button data-page-node-id="5gN8zuc90zDM4wR1BsdMXc" class="copy"><!--pnid:Uv0f8osx83IwVlq5Pcx0sf-->复制</button></div><pre data-page-node-id="qSRLOKLwi9qnjSCLCzYmBh"><code data-page-node-id="QCtOjqAIEg79ypHw1dzzc4" data-pnid-children="mo3Dj9UZBoMz5zd16VttOn">dotnet run --project src/DeepSeekHarness.Bridge.Agent --no-build -- --selftest --output selftest.log</code></pre></div>
+      <div data-page-node-id="ezpIvDA8mThC54tRXSqk0B" class="code"><div data-page-node-id="mUp0kFboBq62JeUeZLSwfF" class="bar"><span data-page-node-id="t78YNgErkJsZtCKvlitPmO"><!--pnid:H3HIrv3cFK4WJHHWRjBx1C-->数据接口契约验证（20 项）</span><button data-page-node-id="ABSvTSAmXOFi5fK1rdiYtJ" class="copy"><!--pnid:BGZHMsFUHnN67SAeAJaDrS-->复制</button></div><pre data-page-node-id="FnpgMZdXhJTne7YceswHCr"><code data-page-node-id="Kr0sYGDEutwpBUdqCO3eM0" data-pnid-children="YBPm4ZO0XWswpIMI2Rmpb4">dotnet run --project src/DeepSeekHarness.Bridge.Agent --no-build -- --verify --output verify.log</code></pre></div>
+      <div data-page-node-id="7QkbbAuIiWAu22hslTZj4L" class="code"><div data-page-node-id="Dbw3QhMkokKpelUaYqRrCT" class="bar"><span data-page-node-id="IU33MBjwQmnOaBZZPa4IbG"><!--pnid:K87KH6w665OF2znOROeuO7-->并发压力探针（8 项）</span><button data-page-node-id="hF3frIqAViTjwPGR6IBFL6" class="copy"><!--pnid:Oi7eR8uLnUsCkbrdSoo7d5-->复制</button></div><pre data-page-node-id="OVZ9Ue1XKwuABVG1cPQStG"><code data-page-node-id="ytNSmJ9Dk2R6oTSWkVTEEq" data-pnid-children="aCQ3cofxlipTNgRYGRsLmh">dotnet run --project src/DeepSeekHarness.Bridge.Agent --no-build -- --stress --output stress.log</code></pre></div>
+      <div data-page-node-id="fJ9Og2LsCgL2UE9zd6qLvQ" class="check"><b data-page-node-id="G00By92EnUwlcNxon1yFkJ"><!--pnid:SeZNiOqREu74Yp80CUId0n-->预期输出：</b><code data-page-node-id="kjxlNEBC9gplpiYRKO4KBx" data-pnid-children="xco4CCpzNGz6FTnL56lWLz">SELFTEST PASS</code><!--pnid:OUGCnUrsWFbab4ECM0OYFz--> / <code data-page-node-id="B6wnH0HTTLeqIRjWKBnNfj" data-pnid-children="Sy3Kp1kjkvnI5HAAFmvkUL">VERIFY SUMMARY: 20 passed, 0 failed</code><!--pnid:zvqGDWvwkcDy1731EAkCme--> / <code data-page-node-id="jbQiTKfBiLr8yBumkaOhdo" data-pnid-children="Aq5a2UGlIQFwJcFyepWmrq">STRESS SUMMARY: 8 passed, 0 failed</code></div>
+      <div data-page-node-id="kAkBzKYUDAfpfA0gn1XZ3U" class="code"><div data-page-node-id="apiuCE9UtoCmrtKhl9Kjrx" class="bar"><span data-page-node-id="E4Fx8fVuxvMjT7vfB6ju2Z"><!--pnid:LVqO9tsml1YvCtgEPLENmT-->JSON Schema 样例校验（可选，需 pip3 install jsonschema）</span><button data-page-node-id="ssIdBm95sYczvvwfxtxVA0" class="copy"><!--pnid:XHdI041dAm39xfijDmwkOu-->复制</button></div><pre data-page-node-id="YnKIOF2jsPd6z9OBCJCj1g"><code data-page-node-id="aqqiGgLugYQ6sYKhAvWkmM" data-pnid-children="oDgRmxVJh5ArZEmPxleC4d">python3 -c "
+import json
+from jsonschema import Draft202012Validator as V
+s=json.load(open('contracts/bridge.schema.json')); v=V(s); v.check_schema(s)
+msgs=[json.loads(l) for l in open('contracts/examples.jsonl')]
+[v.validate(m) for m in msgs]
+print(f'{len(msgs)} examples OK')
+"</code></pre></div>
+    </div>
+
+    <div data-page-node-id="HlsfxQG7lOi7XyBsqIWOlm" class="step" data-n="5">
+      <h3 data-page-node-id="6Dnl9Ck75luVVCBvtn18oy"><!--pnid:dx7YBpqvrFg1i5YUhmvAN9-->发布可部署产物</h3>
+      <div data-page-node-id="57qYp3wSyzpziF1PCZ97wL" class="goal"><!--pnid:HNEErawlEXm0DtXuZx0H2J-->两种模式：目标机已装 .NET 8 用「依赖框架模式」；无需装 .NET 用「独立单文件模式」。</div>
+      <h4 data-page-node-id="FcRYFgzNtbLzrrENafnFtC"><!--pnid:7w8QXeXyE12MHU5SAsW06C-->依赖框架模式（推荐，体积小）</h4>
+      <div data-page-node-id="fW413ZUdS6uuElnOXJEwm2" class="code"><div data-page-node-id="7rsidzX7nYsHlqXdUOa9wq" class="bar"><span data-page-node-id="xTv7rbAksi9clbh6lydfC3"><!--pnid:is1VQdvU8CzYIFwfbRf3Qu-->bash / powershell</span><button data-page-node-id="CSI0uUNl9Ua31KoTcyXDbZ" class="copy"><!--pnid:q406EBldKMBdnl5Owj9O4L-->复制</button></div><pre data-page-node-id="47PxBTq7VRFj8IbnoyM6bp"><code data-page-node-id="MLLEJDz0aq8BVpttuaydUi" data-pnid-children="UqpiGZGKHs6v8xj8W11SyI">dotnet publish src/DeepSeekHarness.Bridge.Agent -c Release -r win-x64 --self-contained false -o publish/agent
+dotnet publish src/DeepSeekHarness.Bridge.AdapterHost -c Release -r win-x64 --self-contained false -o publish/host
+dotnet publish src/DeepSeekHarness.Cli -c Release -r win-x64 --self-contained false -o publish/cli</code></pre></div>
+      <h4 data-page-node-id="8DqslhG7uwE3nv6lJCmP10"><!--pnid:oHt6zBPTxa6vmnDouYhY6A-->独立单文件模式（目标机无需装 .NET）</h4>
+      <div data-page-node-id="5fN1142QKRVu6D45QuLyfI" class="code"><div data-page-node-id="WYRu30Dq2ZuY9eseAhqvSp" class="bar"><span data-page-node-id="bY6zJc8irojxSPgZ57NglF"><!--pnid:zeTPwIPKUrK6NCOS4w6hIB-->bash / powershell</span><button data-page-node-id="ZaBGXR1KaI6ssllhNcdvQH" class="copy"><!--pnid:dlyaUtNfEpowr2JC3ICvVC-->复制</button></div><pre data-page-node-id="sGp91Tn0SiSLJ184geuBld"><code data-page-node-id="SqI83LVT85YHM16RWwvqZv" data-pnid-children="fPH1vS8BTSMToQ7HBu2fJp">dotnet publish src/DeepSeekHarness.Bridge.Agent -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o publish/agent
+dotnet publish src/DeepSeekHarness.Bridge.AdapterHost -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o publish/host
+dotnet publish src/DeepSeekHarness.Cli -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -o publish/cli</code></pre></div>
+      <h4 data-page-node-id="FH6iph8AyuXfZSO7c3Dcjj"><!--pnid:uUpnMc3Pjt2VNXImvBQueT-->外部适配器（类库，只需 DLL）</h4>
+      <div data-page-node-id="jWkybFpdqiCYhPEbhxDq40" class="code"><div data-page-node-id="zkmnCaEoKAkvefiMekXOEC" class="bar"><span data-page-node-id="BXFEpbxFkZ28MjDipXhwra"><!--pnid:Jkh8g2KGrkmBSVs4kqoZN7-->bash / powershell</span><button data-page-node-id="IexV3neaONHHP0QRVptq96" class="copy"><!--pnid:iVIvYwGd6kmLqcAAMZdQZA-->复制</button></div><pre data-page-node-id="KcAvJN31zFpjaSIEBsHPe8"><code data-page-node-id="pzIw5O1xuLMkYG0OFWf5P5" data-pnid-children="pJFkitplfQbxYNOf78nqub">dotnet build src/DeepSeekHarness.SampleAdapter -c Release</code></pre></div>
+      <div data-page-node-id="bIaJgMeK6P67yedjtya486" class="note"><!--pnid:avhmLlAlcf2526v09YNDAn-->SampleAdapter 是类库，<b data-page-node-id="W3kb8moa3DKeDawPg4Lonb"><!--pnid:R18sjIzSAu8XfaxNgVUxFz-->不需要 publish</b><!--pnid:A4QM3ma6yaUYDjeHnKU9ny-->。若适配器依赖其他 NuGet 包，把其 <code data-page-node-id="JWmYkvbaTx0onmnh3dtfkj" data-pnid-children="t3hJRhhq65p0emKwtSafCM">bin/Release/net8.0/</code><!--pnid:h01LSxyuhuuRVbBUL2zU17--> 下 DLL 一并放到部署目录，并确保 <code data-page-node-id="BgYnsdOJq4ZTF1U3bFBo4t" data-pnid-children="ewQNJjrnYPSuLsAEcmlFxX">DeepSeekHarness.Bridge.Contracts.dll</code><!--pnid:2XDQIpcdv8grSsxfQ84ugS--> 版本与 Bridge 端一致。</div>
+    </div>
+
+    <div data-page-node-id="XsNXyanW03bxbzkurwb0TT" class="step" data-n="6">
+      <h3 data-page-node-id="LstokK3foy4M7w21V9rRzV"><!--pnid:d02Y3K0Ar18gHIvLtVUN7L-->部署目录与配置</h3>
+      <div data-page-node-id="M6Al3CZnNMQ07Oalr7TYt4" class="goal"><!--pnid:G6Bm4zMi6ofsKipbmntB2k-->把发布产物按下面结构放置，并修改外部适配器路径为绝对路径。</div>
+      <div data-page-node-id="WE9V87UYEPjXT21xcNAb3R" class="code"><div data-page-node-id="gV48jkzMXSRTCFDRE9FhTc" class="bar"><span data-page-node-id="e4AyrRuhRNZeXQqzs9Nyov"><!--pnid:As0LP7kwYv82fOLXnw1dqM-->推荐部署目录</span><button data-page-node-id="fjKnKgJl4k4ghncz8CV7H3" class="copy"><!--pnid:8GBzplkINXM6uQm3B8UTkF-->复制</button></div><pre data-page-node-id="GTP1EfIfTarMeMlz9GqHvx"><code data-page-node-id="7VZuEswBz6Fik1evo2eP0M" data-pnid-children="aO7w1uSc7cPSA2Ayr1jRBM">C:\DeepSeekHarnessBridge\
+├── BridgeAgent.exe
+├── AdapterHost.exe
+├── DeepSeekHarness.Cli.exe
+├── DeepSeekHarness.Bridge.Contracts.dll
+├── adapters\
+│   └── SampleAdapter.dll
+├── config\
+│   └── bridge.json
+└── logs\</code></pre></div>
+      <p data-page-node-id="VZKItf16eKbdE2IdaoYACM" style="font-size:13.5px; color:var(--muted)"><!--pnid:Jcz0M9AOKQLLvqHk9cbTUM-->把 <code data-page-node-id="ezMr1UwFEd82hzrB1r13DI" data-pnid-children="NRulyIq8KVvS5V7JDanFyb">config/bridge.json</code><!--pnid:r8ydcSA4S30b6qfNfH0F65--> 的 <code data-page-node-id="fkacMksJlUqJLntwo08Ukl" data-pnid-children="kf8km3fgcCDOeHRHLbjNeU">host_path</code><!--pnid:NEw3f0W923cyI6Tfha4abU--> 设为 <code data-page-node-id="YBx4M8gUTzbj0M5u9DnXXU" data-pnid-children="O6sahIz1vy7YpQL1xGUs2K">C:\DeepSeekHarnessBridge\AdapterHost.exe</code><!--pnid:s7tWztbexHPOqeDv5sVvoZ-->，<code data-page-node-id="3GHiL9c4OWXyqtt3F5hFMC" data-pnid-children="cQ6Jt8euJXwZUWuJven8n0">adapter_path</code><!--pnid:gFhdBfPYaheMrCwhC1Rp4C--> 设为 <code data-page-node-id="6fIYmqhYiE6w02Cd3CNHic" data-pnid-children="rFpSRhExWILxuk1tSvJ9Wq">adapters\SampleAdapter.dll</code><!--pnid:XtS8bmvbXwLPnKpdau2jzz-->（<b data-page-node-id="fnxyCADz9CMBtbYz1QeJcU"><!--pnid:bg7UFHXgr46KF2mHEI5r1n-->用绝对路径</b><!--pnid:vRVmkUWOfgVsKBbKItif0H-->，避免相对路径基准歧义）。</p>
+    </div>
+
+    <div data-page-node-id="FuTWcZSyDSN5X6y4y8svbg" class="step" data-n="7">
+      <h3 data-page-node-id="oVZQc04NedUb0qAdWeH0Nm"><!--pnid:CvWxSuE7PdDuljVzt5HjDG-->启动与冒烟测试</h3>
+      <div data-page-node-id="LKk0v0ATIY1sd71ZTVwbtu" class="code"><div data-page-node-id="q8mwXW2kT8eu9HSDJ5Awwu" class="bar"><span data-page-node-id="tqqx1Ec8XZS7AuXU8TdDNz"><!--pnid:YReGkCTR8nFP8UQmljyHkK-->启动 Bridge（Ctrl+C 停止）</span><button data-page-node-id="6CoPcVw5qHGE4QeJkQsaeh" class="copy"><!--pnid:WESWhS6dyGzUGtO6Csfgux-->复制</button></div><pre data-page-node-id="hq9BotM6jaHdnYGtPSl261"><code data-page-node-id="GKzPtNZ72VSodOAIuKMBAG" data-pnid-children="TNB4RXhTjfnVCrMiGhuvs3">dotnet run --project src/DeepSeekHarness.Bridge.Agent --no-build -- --config config/bridge.json</code></pre></div>
+      <p data-page-node-id="g0oLq3Ih48hH73yvB9YR0U" style="font-size:13.5px; color:var(--muted)"><!--pnid:pPGdcB2818C85flrPJLnRW-->另开终端，连接信息从状态文件读取：<code data-page-node-id="tBj5PyZAAX44StFTCjkgHc" data-pnid-children="5D2WlzuhuTz5zneWqSFvCJ">%LOCALAPPDATA%\DeepSeekHarnessBridge\bridge.json</code><!--pnid:cww4ezgqggOkEQFpIr7ras-->（含 <code data-page-node-id="8eCDzGe7mzZv48ZuF9VRhA" data-pnid-children="1L4zo3Xf1hRlJdbiINM3HY">pipe_name</code><!--pnid:ifidEnJ7YhY2xu7uLoj0wI--> / <code data-page-node-id="01jpmaxfKvqr9T9Z1Yrisu" data-pnid-children="lplVuUYLHoaXpQFdjWHnXt">auth_token</code><!--pnid:6eqa6z3uQ4sr3BrC7Qtv1v--> / <code data-page-node-id="OMwZ4k0G78hWqbZkCrb0gw" data-pnid-children="6tFtkBgRKl6rhSTOP0oPzo">pid</code><!--pnid:A1ovacvNUfjI5tBrlaOx5r-->）。</p>
+      <div data-page-node-id="xWdIxgVCpbTffT3CUTGAyQ" class="code"><div data-page-node-id="z3s6rOOmBhc5z0V4pLfsfi" class="bar"><span data-page-node-id="8Vzkc23x9hUq88YkjXhCJT"><!--pnid:2iSh1iUTCjdwgx2HhkG5Ku-->CLI 冒烟测试</span><button data-page-node-id="UCQ0ZWiQamKyE805JU625l" class="copy"><!--pnid:N5rjMjvK5VY45GKi6dTlwC-->复制</button></div><pre data-page-node-id="d5VeAIzYF9sVzykHIOiS4x"><code data-page-node-id="7w0ZpDT30VXHQgXh3ysxhv" data-pnid-children="MRIURxTUdMIzWctjXuB1vj">dotnet run --project src/DeepSeekHarness.Cli --no-build -- status
+dotnet run --project src/DeepSeekHarness.Cli --no-build -- invoke --adapter echo --capability echo.echo --params '{"text":"hello"}'</code></pre></div>
+      <div data-page-node-id="YijYuccfl2RCmvrhlcxGEa" class="check"><b data-page-node-id="xbx9fWlM9RtkwbXMOLCmmc"><!--pnid:bB87xhKnYl7z75mmloMsr7-->检查点：</b><!--pnid:p3tNha0MYrF1OunjeDbeYo-->首次启动若 <code data-page-node-id="hrgphmEuIoNYcA0IiPQlMt" data-pnid-children="GAhPWXyfW7dSCnFYAmNvFC">pipe_name</code><!--pnid:ByUFPQPBPNdC8tcCxzBi1H-->/<code data-page-node-id="mldkJ8QEUXb3jSpE20Izy0" data-pnid-children="E8M2SOB3giz6k7QOb7EqzD">auth_token</code><!--pnid:d96uDgJ9wJlB2lNbSeDvBj--> 为空会自动生成并写回。Linux 权限 <code data-page-node-id="IRGEIEmvuIWjM3RP6cax5E" data-pnid-children="DJNF9g5FUPg87pGQyXaNXu">0600</code><!--pnid:InVwv7U4njOVYAGzkBbxOF-->；<b data-page-node-id="e8XgiFyDA4qptNK1yKL6VS"><!--pnid:0pLI3tM0DIMflZNHyQ0RDS-->Windows 请手动确认只有当前用户可读写该文件</b><!--pnid:ntsLz3mCiieu1YOOdeOcUD-->（含明文 token）。</div>
+    </div>
+  </div>
+
+  <h3 data-page-node-id="2Tm6t3gtXo35WXcpfGSJiO"><!--pnid:gdhABvdtorXMdvpR8CWR9M-->一键校验脚本</h3>
+  <div data-page-node-id="V2hu9xTgeUXUxNcVF86q8z" class="code"><div data-page-node-id="GU0hK9puix84LMtTI6Krkj" class="bar"><span data-page-node-id="Lg5oYd8nNp4y4yTR4FnTJ3"><!--pnid:xSX275Vi1J7OwGJR2Ut3O1-->build-check.sh（保存后一键回归）</span><button data-page-node-id="5Z2y5aTNANbINfbQRRnc55" class="copy"><!--pnid:cUOa2sAfRd4XcVlVMqkuGB-->复制</button></div><pre data-page-node-id="0X4Tb5JoRajNS7IPVkUo86"><code data-page-node-id="4zO4lIXzCQ9mM4Lx32U7A3" data-pnid-children="T71zzLfgcAoUccl6HWCL4q">#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")"
+dotnet build DeepSeekHarnessBridge.sln --nologo
+dotnet run --project src/DeepSeekHarness.Bridge.Agent --no-build -- --selftest --output selftest.log | grep 'SELFTEST PASS'
+dotnet run --project src/DeepSeekHarness.Bridge.Agent --no-build -- --verify   --output verify.log   | grep 'VERIFY SUMMARY'
+dotnet run --project src/DeepSeekHarness.Bridge.Agent --no-build -- --stress   --output stress.log   | grep 'STRESS SUMMARY'</code></pre></div>
+</section>
+
+<!--pnid:h4D58k56RQ0HvA6oBtqoWA--><!-- 4 结构 -->
+<section data-page-node-id="KQ6dsfYJIzloUa2gFjHbSO" id="structure">
+  <h2 data-page-node-id="JeXFZBjW8eOMLaCW9k13Dc" class="sec"><span data-page-node-id="LYhniYRcox9EtYNUw81Y63" class="n"><!--pnid:9NHBXpNeNKQSWCVJ1jALmW-->04</span><!--pnid:lCnfIvarvNWQ5OKWE1QczR-->源码结构</h2>
+  <div data-page-node-id="y2qE6YvAQOxsS9th5uIPMr" class="code"><div data-page-node-id="AGNmS693y0wlCIb7yN1IyI" class="bar"><span data-page-node-id="wOUTQGFDvmXv6X56QSJDo3"><!--pnid:Z36GXGmWaW8IKpmJ9GPiii-->项目树（排除 bin/obj）</span><button data-page-node-id="NSAQIzXNqSRJHM72dpJBdR" class="copy"><!--pnid:5B9UTEGCD6guJzSuZrYAtS-->复制</button></div><pre data-page-node-id="yvaToS5fyP5tDMpbE3UnaE"><code data-page-node-id="7OEOKhngg7QQxVSuQ0ySqB" data-pnid-children="7OtUA3u3fSc6LuEDnRe5TX">DeepSeekHarnessBridge/
+├── DeepSeekHarnessBridge.sln
+├── global.json                 # SDK 版本锁定
+├── Directory.Build.props       # 全局编译属性
+├── config/bridge.json          # Bridge 配置（token 首次启动生成）
+├── contracts/                  # JSON Schema / 错误码 / 消息样例
+├── docs/                       # 本套文档 + 本 HTML
+├── src/
+│   ├── DeepSeekHarness.Bridge.Contracts/     # 协议、传输、客户端（类库）
+│   ├── DeepSeekHarness.Bridge.Core/          # Bridge 核心（类库）
+│   ├── DeepSeekHarness.Bridge.Agent/         # BridgeAgent 可执行程序
+│   ├── DeepSeekHarness.Bridge.AdapterHost/   # 外部适配器宿主可执行程序
+│   ├── DeepSeekHarness.SampleAdapter/        # 示例外部适配器（类库）
+│   └── DeepSeekHarness.Cli/                  # 参考 CLI 可执行程序
+└── selftest.log / verify.log / stress.log</code></pre></div>
+  <table data-page-node-id="ao0UWxYC7ORYY7tBvWDHYn">
+    <tr data-page-node-id="8rjhzbosizR364IjpSOIIZ"><th data-page-node-id="IHs3QqhEBCvpvwAj7Nd78j"><!--pnid:75zhwB2zQzEkV3wMMXLdCN-->关键文件</th><th data-page-node-id="BbMJSXW2qN3bWMg9anR0oz"><!--pnid:oziX3P5A0Zx0IhY9Q8B438-->作用</th></tr>
+    <tr data-page-node-id="7yTSKsQxQv0c14u1u1Lqeq"><td data-page-node-id="Knd82kEejZH7Sj1us2AbQj"><code data-page-node-id="rpBjrhV8jbLVTWpgu4PwNW" data-pnid-children="oqe5FobnPXfePLBgAXzUx4">BridgeProtocol.cs</code></td><td data-page-node-id="p4Q4MZx73I6BwYiGVR2nWb"><!--pnid:abseiUqdVdmyKopujnmWXF-->协议常量、消息模型、错误码、事件类型</td></tr>
+    <tr data-page-node-id="xEAxgybNbRNTnwDbr7YUSJ"><td data-page-node-id="8vpP9Fc4A82lHScymwBsQR"><code data-page-node-id="XghQm4ujmucdNCFXwbRaH9" data-pnid-children="5K2kFMD2sMaWiLfOrguddc">Transports.cs</code></td><td data-page-node-id="1XrqNS7lNc0csP5yBCFbV8"><!--pnid:7SPVHg9AFaSbNydCIOx4CA-->Named Pipe 传输、LineJson、BridgeClient</td></tr>
+    <tr data-page-node-id="vS9GFA0KHdkYXnFMTbNhUQ"><td data-page-node-id="DN02egxhBwBW2oNgAWTN2I"><code data-page-node-id="GYl8O1KAeSHQ0IFQzMKpIQ" data-pnid-children="AZgsH1c4J42XwzN3fYkDlJ">BridgeHost.cs</code></td><td data-page-node-id="aX0oVTgDML020BSCjo8bm9"><!--pnid:HzkJSG8JJaazl5E8HI4BJF-->Bridge 启动装配、状态文件写入、优雅关闭</td></tr>
+    <tr data-page-node-id="5bwNfAp3s6mA7uol8Lul0Q"><td data-page-node-id="4bTh3n9nMhkOTvKAzfltRY"><code data-page-node-id="vTQG9JUBfYGwIqNt5MS7k3" data-pnid-children="4SAVbl0qWiC1Qk6qMmBCzz">MessageRouter.cs</code></td><td data-page-node-id="dXtBuhlaw9kyXB7Ln7datw"><!--pnid:b96xIY85xIpInU88VdyxaR-->任务调度、路由、single-flight 幂等、超时取消、审计</td></tr>
+    <tr data-page-node-id="ZsH2eygRGb9jringqQZF3M"><td data-page-node-id="xWVGezN4M4XfNNrE1EULj1"><code data-page-node-id="sI73Mv1r0bfYP3ona8Q5z9" data-pnid-children="kOhGvcoRbYriT8ri8nOFL3">ClientSession.cs</code></td><td data-page-node-id="MbPimYZ7R7yK4RbAqq8JAU"><!--pnid:qGZeXvXdBFWfnChQLHAMqg-->客户端握手、版本协商、契约校验、消息分发</td></tr>
+    <tr data-page-node-id="IHC3iXAibbVzgjka9c8IEl"><td data-page-node-id="eQRCXMIHqzyoWqHVNZnpVC"><code data-page-node-id="U70m4BnoDmqQH4ILQGrTIl" data-pnid-children="Onnp5vpxfG0E9y6IlgbJeH">NamedPipeServer.cs</code></td><td data-page-node-id="5uf5Sd9WR33GEbMFF7jIB6"><!--pnid:mkNcNBQMovUyVr2K6Ft6lr-->Named Pipe 服务端、当前用户 ACL</td></tr>
+    <tr data-page-node-id="9ik61QT3jMxikl9HssCNQM"><td data-page-node-id="mLsaZw12PMtcPlODbaFDtM"><code data-page-node-id="33lPCgn718DqEH2Bz5TEPG" data-pnid-children="wBkS6MjzoVYhlcGocWRdS5">PolicyEngine.cs</code></td><td data-page-node-id="uyTrLJN60TQBCIdGPszBlt"><!--pnid:n9jtpWo6hdkBscVMzKdMwR-->风险分级与确认流程</td></tr>
+    <tr data-page-node-id="gJGx6lDfC9ilKcqlDNdOtg"><td data-page-node-id="hvC8YupU2dDbEU6yyhIHA2"><code data-page-node-id="QDjwfWQi0qDujMsYEnLftt" data-pnid-children="WuuERQdj8CAzTifcbT5dJy">ExternalAdapterProcess.cs</code></td><td data-page-node-id="6SqVa3jXaLWzGHkPqcn5B7"><!--pnid:HQALXlqCYpjZ2h4JuT77zk-->独立适配器进程管理、事件转发</td></tr>
+  </table>
+</section>
+
+<!--pnid:HqYlxw0BoggwRvo7bMSIQt--><!-- 5 协议 -->
+<section data-page-node-id="6sdKW0aS3TMy8Yvrkjrpkw" id="protocol">
+  <h2 data-page-node-id="NHNn3oOUK8y8ae6QiWO6Ze" class="sec"><span data-page-node-id="3oAiS0FlenCV8iywTNq1C1" class="n"><!--pnid:y8TQt7SQqDnwmWcINCxLu4-->05</span><!--pnid:BgqnxgiltR8LfKYKUsqZAR-->通信协议与数据结构</h2>
+  <p data-page-node-id="8wPrai0FO0XlsoO69sYAee" class="secdesc"><!--pnid:76ZaeqdVMyumcIJH9efDJW-->Named Pipe 使用 <b data-page-node-id="PjfMWE9JR5sjQtelMtoQwE"><!--pnid:MYaK2eGJjhTi9Jc4S3lpWh-->4 字节小端长度 + UTF-8 JSON</b><!--pnid:LrKR9tNFgqP9h555CXY2sb--> 分帧，避免黏包；单帧上限 8 MiB。字段严格 snake_case。</p>
+
+  <h3 data-page-node-id="RP0vnTpqOfqAyxBKgXhqr7"><!--pnid:XIr8IToicex6HAZIU69IKU-->消息类型（13 种）</h3>
+  <table data-page-node-id="XRjKsQzFwqyxNpbQJTZp4h">
+    <tr data-page-node-id="iRLFNABncWJsRjapT5eao9"><th data-page-node-id="sebX3nd2zdLA8maORAQhZH"><!--pnid:nek1pghou3cwRKUjeM6vOi-->类型</th><th data-page-node-id="UmH8DdDwfXYAdc60vC2kP6"><!--pnid:f2EndcbYqWbhbNUDV0zva5-->方向</th><th data-page-node-id="v1zlu23BSbLG1DjMYvFdBy"><!--pnid:TDHmTHlOTI1hwM857IqaCP-->用途</th></tr>
+    <tr data-page-node-id="teNpfsVZhwoQunu45HWW4y"><td data-page-node-id="QlXoc0TAsbN2VSKrO7hEud"><code data-page-node-id="PLTHEVytE0V4iRjsXimsXz" data-pnid-children="TjlKOR4QL5ASZMUHAbdHmW">hello</code><!--pnid:VTNFqG3dUjwZu8q14idX6n--> / <code data-page-node-id="mQWU16ZRMOcVUwPv0vu5r0" data-pnid-children="QHBu1MJeTAZGl9v5vF6ohr">hello_ack</code></td><td data-page-node-id="4t7tMqlzA4zXDLt8jiyZBZ"><!--pnid:MNJweiNjyjhm6bonnPDnjg-->C↔S</td><td data-page-node-id="slYWV1Hd1FpSeMJYYkkCln"><!--pnid:IwDAWXh0RaMFJSmHoEoDqU-->握手：协议版本、客户端身份、auth_token、能力声明</td></tr>
+    <tr data-page-node-id="8icKn5vJSk6SWFtNuCwLl0"><td data-page-node-id="OUuXOfcoqgE1tUJ6u1GCgU"><code data-page-node-id="mw7ceezsPK41ZYLLfZkn3h" data-pnid-children="FXYF8aUxipQVp1KePne1uO">invoke</code><!--pnid:8IMt41StNCeteL7s3gSbdR--> / <code data-page-node-id="AtGdXXlkVAu3Xv4mgm0Hd9" data-pnid-children="RaFwKFaWlqGJ5nz5rjuXeW">result</code></td><td data-page-node-id="PQ2oWyiFBnBbr0LACOouGo"><!--pnid:Hxst8YTGiVIZo3eS09AthY-->C↔S</td><td data-page-node-id="oq0zFWdLkWnJ2pCdNxFujj"><!--pnid:OQPqLYQ1R1UjFoMWST1Ofw-->执行一次操作 / 返回结果</td></tr>
+    <tr data-page-node-id="DJ6DSR2n4ZtzOitzCThSoX"><td data-page-node-id="gx1lxBQ6MT8AitqcdMoAmo"><code data-page-node-id="ODITKsTnCbxdYIQSErgOsR" data-pnid-children="UNegwl3bniz42AHONmxtYD">cancel</code></td><td data-page-node-id="HzkGo7kraCgJ1TPGu6jbLQ"><!--pnid:rUtk43PwqEoOEu99mqnhE2-->C→S</td><td data-page-node-id="0Or944loqYtYaxtRuhtL82"><!--pnid:NOYegoKBvfyWPvuURKfdKU-->按 task_id 取消任务</td></tr>
+    <tr data-page-node-id="xp5oZil1FqSy8jMgKwh5vX"><td data-page-node-id="VJRDBalelQorQjrQb9SvdX"><code data-page-node-id="50DuNQy1kRQ5rbri9sLZpX" data-pnid-children="1P4DqPcGncruDb31LC0uGU">subscribe</code></td><td data-page-node-id="MitRcBVEW4UyKTVm0DDDLz"><!--pnid:Vvg7zNTMHxsGQ4FOQDM9sl-->C→S</td><td data-page-node-id="ohr5MZlKlvbmNjgYBmxih3"><!--pnid:xZO4ORPuCpLs8fdReIpMBK-->按 event_types 订阅事件</td></tr>
+    <tr data-page-node-id="1jyZaNisztuXssYqFb0RCj"><td data-page-node-id="MwNvDBG4gm7ZsSLaRAizSz"><code data-page-node-id="JER64bgRQkByhK4JUEYWy2" data-pnid-children="9e3KefQKZAzefB2dWARRQx">event</code></td><td data-page-node-id="1B4XjTOrpWKhw4hpU51PFa"><!--pnid:o5V8T9eKhl3BBXcuAvzkYA-->S→C</td><td data-page-node-id="duhh7U5t6rY0P04WUy33ZM"><!--pnid:RmYf1WEqhGlqRd231TVYxv-->异步事件（无对应请求 id）</td></tr>
+    <tr data-page-node-id="0oOraq5X9i18WYMjKhd7wh"><td data-page-node-id="0JWWPYsYHfb9OGOBarFRDl"><code data-page-node-id="kD9Giu4aypbmTb88JiXvzj" data-pnid-children="U8uvI4f5qy8Iejcj0tPQmz">confirm</code></td><td data-page-node-id="zTGFLWhQiBtAAHK03jlGyt"><!--pnid:m1gOUtt37sJ0JAZmav2Ywk-->C→S</td><td data-page-node-id="6zJDh8wwZnPsG8Ypt8xTFR"><!--pnid:2CqjC9gR9zQHoAEZZXjtRv-->批准/拒绝高风险动作</td></tr>
+    <tr data-page-node-id="m6NK7kok0lR3tLgvnMm6td"><td data-page-node-id="LEFwQRdRgqf8E1L4uA7QPy"><code data-page-node-id="MJSkUhv0r1ijMIgvxtvgTj" data-pnid-children="x1TPHjOyO5iWLHcMrJiGR7">ping</code><!--pnid:nk1YZOeW3NSVuVQJzQcMuz--> / <code data-page-node-id="mkwJrx2QzVYGN0OJdq7aPj" data-pnid-children="eGiLjrQnvGHk6Bre0f2yq5">pong</code></td><td data-page-node-id="dZXFMypiIIFE8Sgry64zXL"><!--pnid:dxeQ3vPvvGBIC9w1A177uG-->C↔S</td><td data-page-node-id="BJCPuy3mTiadND7U8THZlj"><!--pnid:LQYTqhycJlYFpP9vJIzBpF-->心跳</td></tr>
+    <tr data-page-node-id="hl2lRmwc9DOlbQTZJeJdq0"><td data-page-node-id="FUQYhkCg5DNCC5K0eevR6z"><code data-page-node-id="4MKv19d0kGJGAVEOhqNlKu" data-pnid-children="ei1LaV7JxTOkKZzhfhPUdv">status</code><!--pnid:TZDJLxaNAiGbzg40RlEZuw--> / <code data-page-node-id="a1KACjBV2eS0vJXMgfLI85" data-pnid-children="Uvh1KUjIvdzPTBACCqgIpb">list</code></td><td data-page-node-id="mVkfKUosjyZz9OQgaN8OFW"><!--pnid:4SIDHh0q9YhwzmAsVqzMRf-->C→S</td><td data-page-node-id="TCIJEjuC8pk1HxKaocLSF9"><!--pnid:xRGl2DI4zNX0GoiKkGK4SE-->运行状态 / 适配器能力清单</td></tr>
+    <tr data-page-node-id="6EbIdZWg8TWr33CNa0YR0f"><td data-page-node-id="pyTbMsbuwie2PqD32sdvBX"><code data-page-node-id="2l4Mvrls7L1om3uw0h2dmA" data-pnid-children="a9mfGNZpelEtr4OTb0BlCo">shutdown</code></td><td data-page-node-id="DiwipLhVVv3uUfOHQBThei"><!--pnid:FSzKNvhbT8pEsqp4d8tR3r-->C→S</td><td data-page-node-id="KRJehzgpsgdp8j3lGtjjU4"><!--pnid:wuN3dtZEMWNxR2azka8VUo-->优雅关闭（默认禁用，需 <code data-page-node-id="mZkm8gQG57tH7bXFlPxvV1" data-pnid-children="iA2F5oJokoB1urnAdJbIjg">enable_remote_shutdown</code><!--pnid:ZXeUYGo6GrN23vi8ek1WIo-->）</td></tr>
+  </table>
+
+  <h3 data-page-node-id="RRzJSZhsWpgPNfJwLitduy"><!--pnid:oC7coiBQjzIMygh7jPMPhc-->invoke 请求 / result 响应</h3>
+  <div data-page-node-id="xxgMjppeELeinlAIzJT0O1" class="code"><div data-page-node-id="BRdQQRCz1qoYiy1IIPg6SL" class="bar"><span data-page-node-id="gkZCzYxPctEOqEXZT3lvNa"><!--pnid:w14ZZsqq9um2B5KcBCSPyU-->invoke 请求样例</span><button data-page-node-id="57995bm5yuH2bnXqNa5SW2" class="copy"><!--pnid:tUqzGYsTPD7Mll0ULf7Mmy-->复制</button></div><pre data-page-node-id="sw8KqGhUIw2bcr4cMNK0eH"><code data-page-node-id="3bNO4g4Sb9FGHbmE6U4Wby" data-pnid-children="EnWlq7nRWvBbxklS506iGk">{
+  "type": "invoke",
+  "id": "req-0001",
+  "protocol": "1.0",
+  "session_id": "session-cli-xxx",
+  "target": { "adapter_id": "notepad-uia", "window_id": "win-123" },
+  "capability": "text.set",
+  "params": { "text": "hello" },
+  "options": { "timeout_ms": 10000, "confirm": false },
+  "idempotency_key": "task-001-step-03"
+}</code></pre></div>
+  <div data-page-node-id="QaObQGismL39mYNUeGpgV7" class="code"><div data-page-node-id="lq0V72I1hjwSH6WsjdQmof" class="bar"><span data-page-node-id="B6lYvkz3ovrV1CVwImmkAS"><!--pnid:T7yPghzbbtB1MLNoMnGDZR-->result 响应样例</span><button data-page-node-id="B5oCKK58dfSnLdtNlaKbuk" class="copy"><!--pnid:rzBambpKBujkiL1qchBk6f-->复制</button></div><pre data-page-node-id="0opG2DYfJHyPB41OIPTIzi"><code data-page-node-id="UsWiWATyuoioOT1KV8ODJ1" data-pnid-children="fZPic9UlZvYQ20l5yydCiu">{
+  "type": "result",
+  "id": "req-0001",
+  "protocol": "1.0",
+  "status": "ok",
+  "task_id": "task-xxx",
+  "data": {},
+  "events": [],
+  "error": null
+}</code></pre></div>
+
+  <div data-page-node-id="0rvWHsNDw3YdXUcisdt6XW" class="grid g2">
+    <div data-page-node-id="EB9H2zL9MBNdimtoJojTD2" class="card">
+      <h4 data-page-node-id="d8CpzTJu85zmIzozKPZo6e" style="margin-top:0"><!--pnid:NFsBUBPN0EGVJkC9hkSeKs-->版本策略</h4>
+      <ul data-page-node-id="YY4BL9VmuDG9goHzULGTqz" class="clean">
+        <li data-page-node-id="XXJdWbnLezPfbMjzr8271n"><!--pnid:iasnUA37bJuakre6fm0GRI-->格式 <code data-page-node-id="vP1FgPcyv8Vaxkg8osvrIr" data-pnid-children="ZkvvH8r3fqxjQiH978lHYS">MAJOR.MINOR</code><!--pnid:4WCSwSKZmZMMD1t1V4C2K5-->，如 <code data-page-node-id="XBLw1FjcedVm0RHMzpF08F" data-pnid-children="bEpsbxSNLinyedpWRwJhrq">1.0</code></li>
+        <li data-page-node-id="0Yj5T6LiZHY75AI6Uo3Xsq"><b data-page-node-id="plRPgYoTAbzt2oOWiyiTyI"><!--pnid:5RI6u43V1Umh7BJ3B2XsoE-->主版本相同即兼容</b><!--pnid:QV54YLkrAL6PcMl4dPhqqb-->；<code data-page-node-id="Usp7ITEAbiGR3TstLaY12K" data-pnid-children="UNEkPHQ3uQg9vmldUPw7Xg">1.x</code><!--pnid:BQhBWmrtGOxdfr0dFgEBZJ--> 客户端可连 <code data-page-node-id="8yA0cQ00bO0oGy5yOU6Oj2" data-pnid-children="I9OOSIlWid1iGJ2kvCqDUg">1.y</code><!--pnid:nqUqvMZw1LzwAZqbSMwwvN--> Bridge</li>
+        <li data-page-node-id="K48CqaKwWoYSuj3rzf8iMM"><!--pnid:cOnjJBMmX5ktkWW6mjjeKo-->缺省 <code data-page-node-id="pew6TNCkcp8JUQRMRBdpCr" data-pnid-children="lGbUJJxUKrlwJcLeZE7UAR">protocol</code><!--pnid:qUq134M1lJz5K4zOy09Wrs--> 视为当前版本</li>
+        <li data-page-node-id="BAU4leRZFMr9rEPtoorFNg"><!--pnid:vqOjOMfl8Qlse98GkxgJwm-->新增可选字段属 MINOR；删除/改语义属 MAJOR</li>
+        <li data-page-node-id="kqvu6s4nnZ07kh926tRudZ"><!--pnid:K6DtzUuqnfCIUyBr1zIP4L-->不兼容时握手返回 <code data-page-node-id="OY7vW064qVC7Fs2sRdJe4F" data-pnid-children="0X7tvKRpBFIfXELf5nFj85">INCOMPATIBLE_PROTOCOL</code><!--pnid:bdMdFqaUri00YkwtOSxo0e--> 并断开</li>
+      </ul>
+    </div>
+    <div data-page-node-id="gix91UrJrYXSOl9FpcFmhw" class="card">
+      <h4 data-page-node-id="wccOB7Tkyy4nrqP3GicTdA" style="margin-top:0"><!--pnid:jNsJ9rMsAjQa3zGbO49C71-->契约文件</h4>
+      <ul data-page-node-id="ddsySMvSxzGXoZldoXckfi" class="clean">
+        <li data-page-node-id="DqNG1W8MvSFUm0ncPTBgTz"><code data-page-node-id="LzPt8gNsaSwRovUIwPVc7U" data-pnid-children="V2514iW8vf2apFsXYfFAl3">contracts/bridge.schema.json</code><!--pnid:OxGP1ESJnmG2n20vncFkhF--> — JSON Schema draft 2020-12</li>
+        <li data-page-node-id="3hGdgIM4XK6owDukGM623l"><code data-page-node-id="zqTrBm0GKHDakymKKav3WB" data-pnid-children="sLC0uxHMSISoPe8S54WiJK">contracts/error-codes.json</code><!--pnid:nVvRjbahzScJYeSg9cs2GF--> — 13 个错误码机器目录</li>
+        <li data-page-node-id="ByZKoEv6bEM0g6wZmfMoEE"><code data-page-node-id="2i1lfY50lIVfQ5u3yZsUqJ" data-pnid-children="ip1HqM3ILF9eZDOVcI2nhb">contracts/examples.jsonl</code><!--pnid:bl8emZidsH4oxymYNHetgL--> — 13 条标准消息样例（已 13/13 校验）</li>
+        <li data-page-node-id="nEnCq13vgTXmuGwGfkHpJR"><code data-page-node-id="xnJdrSLiaUmSc6rDWFircS" data-pnid-children="9pR57mbq1868oilCP0gu0X">ProtocolContract.cs</code><!--pnid:YuaZEjXsfYT5xAOnAHeNG9--> — 运行时校验单一真相源</li>
+      </ul>
+    </div>
+  </div>
+  <div data-page-node-id="maKsenXo7AWPV1pFEo01nC" class="note"><b data-page-node-id="JKIeFCg3VTWfKLBPMPEXgR"><!--pnid:dNAENY18ac1EIVVAP3yd0c-->single-flight 幂等语义：</b><!--pnid:zex0DNW0boP5CqQ6DIwwW5-->相同幂等键的并发请求共享同一执行任务，只执行一次；执行用 <code data-page-node-id="NLnDt1iMh0OSiR1ZoTUv0r" data-pnid-children="PcLInmmVbrfULsmdH2R912">CancellationToken.None</code><!--pnid:VtkTxOY0jIBRvjSIaY60rL-->，由超时控制而非单个调用方取消——这是保证「只执行一次」的必然权衡。TTL 1 小时，上限 1000 条，超出按最旧淘汰。</div>
+</section>
+
+<!--pnid:1s1PvgLt4JcFzfmhrpv71Y--><!-- 6 错误码 -->
+<section data-page-node-id="Cad8YK1zaA9O3saZT3G8cM" id="errors">
+  <h2 data-page-node-id="r09yrnxiGqDvaFp76EtgzG" class="sec"><span data-page-node-id="E8HNrEWhUQ7HUjSpBlR5o9" class="n"><!--pnid:Ymt6UEevV2AuOZxlW4S1ZI-->06</span><!--pnid:IpjdXfw96xDM1CNELJOGuh-->标准错误码表（13 个）</h2>
+  <p data-page-node-id="EQoZvDbKtcZODgxll2EzQW" class="secdesc"><!--pnid:Ei0U2wXaaOV4WxfRnI1EYO-->与 C# <code data-page-node-id="Jvdv7fE30Fg9vkRjCCQb3W" data-pnid-children="YvVVDXC002cWn7EZAWdgWL">ErrorCatalog</code><!--pnid:eBHDt3AklFm4EUmSMtnkM7--> 一致性由契约验证器强制校验。客户端<b data-page-node-id="JfJJ4MHgD6BqoEb7UGsmnN"><!--pnid:QcWB7zavrpCkd3E0pC0Joc-->只重试 retryable=true 的错误</b><!--pnid:OvmCtlos44nObdfpyUknxx-->，并携带幂等键。</p>
+  <table data-page-node-id="aYZ7MxXi5BfWtnLRq3klSW">
+    <tr data-page-node-id="c4WNZqnwZQWpkekG1D0ISL"><th data-page-node-id="t7Rh8JhJIoNTsAqt1fbjRZ"><!--pnid:2YUhtaQ8MyHGBhflbiRsJE-->错误码</th><th data-page-node-id="ZWhzLO45dtX7d3OK8osCCG"><!--pnid:zTbCHPJrNZHwbRXGcRiAUk-->阶段</th><th data-page-node-id="iwvTqwY8k6bruCmXkEhINg"><!--pnid:nRE1GVx9pYysAJPTAG4rkI-->可重试</th><th data-page-node-id="0YfVXH0qidNrxrddHC4mNl"><!--pnid:SUMsQdjKsGVnlydg6RRHfG-->含义</th></tr>
+    <tr data-page-node-id="BICP5ZsD1I22CQf7r1rcHZ"><td data-page-node-id="hdRmUEznA97tUZfyGrJWPR"><code data-page-node-id="gRTvFCcsFYFi5griDocipS" data-pnid-children="yR44R2AbI9bjp4gKTLYPXu">UNAUTHORIZED</code></td><td data-page-node-id="lFzdr5czS2jGlBKyCoEzws"><!--pnid:YuKeKaXs2LercFwWMfZdJT-->handshake</td><td data-page-node-id="IqOVSrz8Tn10GuqqRmH26E"><span data-page-node-id="urE2hLtXJhAwINzbai4Vqt" class="tag t-e"><!--pnid:6Y0UCio6NvhJifFZnXoyAD-->否</span></td><td data-page-node-id="lVqNsBKXwdRZV271anU393"><!--pnid:H3QzK2vjBwbboDMeJfIZIr-->鉴权失败：auth_token 无效或缺失</td></tr>
+    <tr data-page-node-id="2d0AfaRF2rEam8WW5irQgs"><td data-page-node-id="ECzdifcfdD6NOwvpsNWJ29"><code data-page-node-id="e5i6kpsZLwew4qrd9EweXl" data-pnid-children="GIkpZdjIarvG0TY3Kaxiax">INCOMPATIBLE_PROTOCOL</code></td><td data-page-node-id="3F3DcMgV2KvgtNaWOpTWE7"><!--pnid:pYBMVYSSR2QjrIipAOeWRq-->handshake</td><td data-page-node-id="woOr7Wxbjoqcer0T5hOl2u"><span data-page-node-id="ZVqqb7C7gmtl4hI8VMjOWt" class="tag t-e"><!--pnid:87Jpph2RhMbXQ7g3YZvvOl-->否</span></td><td data-page-node-id="TYRhnWfffB3u5QhV911BO7"><!--pnid:ufRqbaBwmKf49pqt0qhvmi-->协议主版本不兼容</td></tr>
+    <tr data-page-node-id="6hdOJKbyoX9uMAarNfZoFB"><td data-page-node-id="f3Vi9vy2pGXabzAOpuZyKb"><code data-page-node-id="Q8aycpXEgdC8FOP8i3i89c" data-pnid-children="ujvoGognyBbKJnUBBwoBfW">BAD_REQUEST</code></td><td data-page-node-id="eL2jw1nuA73KNCTgx6dNtF"><!--pnid:7OTCjDOOySKyn1L5Wxvw8G-->validation</td><td data-page-node-id="3JUjqxUjCPCa0ereF96lWP"><span data-page-node-id="aOq0cJICUF4RUKcmQDAbnL" class="tag t-e"><!--pnid:NFRu161mvnmy1TaLUXZomE-->否</span></td><td data-page-node-id="QltdKhPusQwhtI4HZUHqZr"><!--pnid:eqKKJiGMe1SQoHJ0w8dAhr-->消息结构或必填字段非法</td></tr>
+    <tr data-page-node-id="6bvvcQ1xLtp2TMxB8exOZ2"><td data-page-node-id="Xbv3fPhSQnGaPI5pxUk1hk"><code data-page-node-id="2N08HS9jsAkZbhhgdh5ARj" data-pnid-children="FrjBx1pYNY6eRL56Hswp7i">UNKNOWN_ADAPTER</code></td><td data-page-node-id="dbiSKcmvfwlpjg2zfXzLFk"><!--pnid:Hohdxj2sFa3EqWFGggqLmh-->routing</td><td data-page-node-id="TZgPYpOBMX8wapU5fOw3ml"><span data-page-node-id="EqQjeioSHZI5QPsLOD9FHE" class="tag t-e"><!--pnid:D5MjlD85lyCogbQzEhfhRH-->否</span></td><td data-page-node-id="nlhhA7pPkuUfx7E4vDN0bJ"><!--pnid:I2NRlFz465mYWu9XOwbgrJ-->未找到可处理该能力的适配器</td></tr>
+    <tr data-page-node-id="VRQI9urZ542KrI142TyeNk"><td data-page-node-id="a44Ss62Wv8ZFeuGBhtsKf6"><code data-page-node-id="aselgHAB1X2Uq9iNgac8VH" data-pnid-children="31HT0STV6MavXDugUzOCOT">UNKNOWN_CAPABILITY</code></td><td data-page-node-id="rSnCtapyh2ZrtSJxDiADVi"><!--pnid:pRJv68qEmd02WB0EydCG2z-->routing</td><td data-page-node-id="SeR7lKI21VfIj4ItblvKD2"><span data-page-node-id="u2PLUJoCmAhP5tELnYIHiV" class="tag t-e"><!--pnid:qac5LSiSwprAPXCV3sGBDZ-->否</span></td><td data-page-node-id="Nzzp4uF3VzfrxCWER8qF90"><!--pnid:yu53hBfk2fjtq2hCFc0bFR-->能力不存在</td></tr>
+    <tr data-page-node-id="TCnSrvHXwdQKRMnVzVEU2A"><td data-page-node-id="m73QGBty8CZ8CfRlVur5fR"><code data-page-node-id="XuqOeLYg1lelUaaKnwyYDh" data-pnid-children="SssWEPqHQcy3gO8dNGkDs6">POLICY_DENIED</code></td><td data-page-node-id="l0ve6y7spAFHOItDztZvLb"><!--pnid:fSOSo4ZcztgP8kCEjQ1tGD-->policy</td><td data-page-node-id="qN8IQNsUTWbjTuvHYRQgmU"><span data-page-node-id="qVkeuSLAo91M5Kt3tziU4r" class="tag t-e"><!--pnid:kQsFftBw65cdKi8XgBFLDg-->否</span></td><td data-page-node-id="brdwic7rumr2wrmqsQyze1"><!--pnid:TakWR3kx4vrrW7sjchSGSB-->策略禁止该调用</td></tr>
+    <tr data-page-node-id="p6WVLMhF2v1jfTSNCHR4ml"><td data-page-node-id="BKpgnerWLY3neQWu9RIriz"><code data-page-node-id="TKdd0M5ifPL2XsHwENWbwc" data-pnid-children="8owxOi9eFZbWZkCoZbsCHH">CONFIRMATION_TIMEOUT</code></td><td data-page-node-id="0nov64e1HcvjNX5D6Iaukr"><!--pnid:k0iVJYhh1u3ignReOtPCVd-->policy</td><td data-page-node-id="VAOV5XyN5EsMBb8aypItPJ"><span data-page-node-id="rI5zrtYkcerDMSPyqshX1N" class="tag t-e"><!--pnid:cTCFcKu8rS6M1IJXKdzBKd-->否</span></td><td data-page-node-id="Ktf4ldyBsc6C1wF1eUeg94"><!--pnid:o1bpWfKc741rGq0zSyexqr-->等待人工确认超时</td></tr>
+    <tr data-page-node-id="T1fWDV0skRcr42HFSAVBON"><td data-page-node-id="ouM5GyF1lYx1DhK5VIYxaW"><code data-page-node-id="XzlxMiDMiZnVLoKNKJG151" data-pnid-children="tr35JJZRE4FXk1BqSa1Xtl">CONFIRMATION_DENIED</code></td><td data-page-node-id="0TpH0RCqdsTMCDQdpFgyzd"><!--pnid:dCPa3z0wekOOqB4Uu3gY7S-->policy</td><td data-page-node-id="4uyeVtFwxRR8iLafl64CBy"><span data-page-node-id="1BvtCXnGpiuaEuIXek0MCm" class="tag t-e"><!--pnid:L9qFE1ABn28BEdmEA2NlwB-->否</span></td><td data-page-node-id="l0zqfEcKgYYOtS0KBQCoEm"><!--pnid:HrqCM45bnuJSCLzDCcYGoo-->人工确认被拒绝</td></tr>
+    <tr data-page-node-id="AbMtcFTlk4snJaWnbTkdqt"><td data-page-node-id="hSCPF7TizFuKkJNvVS90yj"><code data-page-node-id="Jbu5hAplxoZCsN0TCUSDu2" data-pnid-children="P8y2aczeAbJ8ezSnmnteyw">TIMEOUT</code></td><td data-page-node-id="2042D8bqJCVaHhWi2jeSVi"><!--pnid:l3ogbO8LsVavan1CBwwwxy-->execution</td><td data-page-node-id="5BdolAJynYQnTYnfTnuuUb"><span data-page-node-id="kv5rxJttXRtVr0U4mGSNol" class="tag t-ok"><!--pnid:wk97rCh2Kc6LEW2GQOevfR-->是</span></td><td data-page-node-id="lHBaVEwT90MB2qpwsMu9TX"><!--pnid:DEu8k3f7ZTZyqy7i0IPYHN-->任务执行超时</td></tr>
+    <tr data-page-node-id="aiwegkWD9EUvaXebf0rlW6"><td data-page-node-id="n7Pm3tlzWMcuvcj4m09JQ5"><code data-page-node-id="cQZBAGQPpGm2m8cLVrqpV0" data-pnid-children="vUHzSwHLoQUgUTR1NMztGm">CANCELLED</code></td><td data-page-node-id="P3M0lVmWK9WmHIYUexF1tL"><!--pnid:E2JbPhlOsppo8wXVfGuebM-->execution</td><td data-page-node-id="qBUzAq0Hh1ANTvZJExmTlP"><span data-page-node-id="07RRCYC3DtGtYTMJPluLR7" class="tag t-e"><!--pnid:orOhS7f1hGkOuRW2s1bmYn-->否</span></td><td data-page-node-id="TtozN52a25weKOxyB6zfiH"><!--pnid:IktCTFFRMTcD6giypnsda5-->任务被显式取消</td></tr>
+    <tr data-page-node-id="rWL5NGwvDSaT0SbPEoAzX2"><td data-page-node-id="0FIqY33H0mSVWBIaumv01r"><code data-page-node-id="I5tx1iW1e6WQvWvrqSCNF4" data-pnid-children="mlOUKjMoC68P4HPwgAbw7W">ADAPTER_ERROR</code></td><td data-page-node-id="Kjw07XIES3TJzwRB2SOFGY"><!--pnid:IIXaP0aThzc95AFsitaS36-->execution</td><td data-page-node-id="aKw2gF5FVrWzKywdIo1zDL"><span data-page-node-id="n9Gsy3CllQS6GehjbnEICT" class="tag t-ok"><!--pnid:mFGLfvu4VTTCX9Ye34GbhJ-->是</span></td><td data-page-node-id="vF9DCDGs38MA6Ykj0R3DTh"><!--pnid:Mo5GADhi08Osj3fjuCOzLj-->适配器执行失败</td></tr>
+    <tr data-page-node-id="lSqcUoxVibsDdkUcUqPgGt"><td data-page-node-id="lWw6hzuwGhgq4JFnHGHcUZ"><code data-page-node-id="br7GuAXgLR1Fr77j4pxNux" data-pnid-children="0NjDYd5Il9qnuE7PFOVJ0K">INTERNAL_ERROR</code></td><td data-page-node-id="v9o91iRWgNNgf4A2zgbxHg"><!--pnid:nZIy9diF4xgpJYEbMsUB05-->execution</td><td data-page-node-id="eBU8Vj0m7HjXZvBG8XHeoG"><span data-page-node-id="Ha7UpUmez9gLAyIPOVxOK9" class="tag t-ok"><!--pnid:5Kihx7fFQBKZ4kvA3b3vzN-->是</span></td><td data-page-node-id="yJoir3G5VLMZItG6zj4fpI"><!--pnid:pXl4Cmb8hO0yoAbVFq6vEF-->Bridge 内部错误</td></tr>
+    <tr data-page-node-id="7qJ1Xh0ZklWSVvLoJYv08v"><td data-page-node-id="aykyw7Vo9L5Ht5asN5Ex33"><code data-page-node-id="xs1jcZOZfwufHDBR9880Ez" data-pnid-children="r15XYf4iwCuYG7OPICLvrG">REMOTE_SHUTDOWN_DISABLED</code></td><td data-page-node-id="T3Q82nnmx5y1auLLs0rZAN"><!--pnid:cLmN9tYgdrLY1U3bD2P0rm-->control</td><td data-page-node-id="ONCd9I5yi8svSyIlsGybe7"><span data-page-node-id="GbzjXlNGylYL4kpmb6CgEL" class="tag t-e"><!--pnid:1pyF5GojgNatcSrLnMAx4d-->否</span></td><td data-page-node-id="RZxaQ34a4sh0g7wvsKyUEZ"><!--pnid:nIP8NpWLKDjwEDfCnBzfzu-->远程关闭未启用</td></tr>
+  </table>
+</section>
+
+<!--pnid:Q8KIwxTZH1B1COU9BN6JwC--><!-- 7 事件与策略 -->
+<section data-page-node-id="9EB2mVMkt9QjZPZNWjkBvX" id="events">
+  <h2 data-page-node-id="6O84nEVdSsK60YGh7NwBKW" class="sec"><span data-page-node-id="XWJCVDXI4H4e41Kd5Eh78S" class="n"><!--pnid:pvbMR0eRZS8mBEmZweEnBV-->07</span><!--pnid:bTh4oI8qIQBZT1ZLvtTb6t-->事件与风险策略</h2>
+  <div data-page-node-id="CJQ8eBBIBP6BTkDWSfxmUX" class="grid g2">
+    <div data-page-node-id="Zq1CwpAmtugJfOVpgmqU2M" class="card">
+      <h4 data-page-node-id="hyfWDEA8EfXl7pMYP615sl" style="margin-top:0"><!--pnid:21LKie3PRWK0CYNfNZTLLV-->事件类型（7 种）</h4>
+      <table data-page-node-id="ZLsMEYUXlJ9Dc27mSuWl8T">
+        <tr data-page-node-id="FlomTwg0fUVfxZTWz0titI"><td data-page-node-id="xYVu5vg3A9kefqVguwEXN0"><code data-page-node-id="fYVsrVUEZnlYCJtzkfY4UB" data-pnid-children="ShHbeXgRKpoiC3HH2uFHNX">task.started</code></td><td data-page-node-id="w6quaeAobYs01YMUdjfHt8"><!--pnid:4JVNEn29WbYewFGfEhw3v4-->任务开始</td></tr>
+        <tr data-page-node-id="n56Wm10RhJgYsEUHIMaCY2"><td data-page-node-id="yZqZy3Xcz7LzZ6rc5q21H2"><code data-page-node-id="6LNAUQ7UofwKVo6lxaeEJT" data-pnid-children="g2vpC4W8eqaqBk5gYPDIl8">task.progress</code></td><td data-page-node-id="Bipgal8NBIzX6KZE3fCpXz"><!--pnid:FKq8Y1RnRqXBwzIajOPoUi-->执行进度</td></tr>
+        <tr data-page-node-id="YeAvVMUHzash4IEQutc1lQ"><td data-page-node-id="fwVkM2xEthmQApyKZInP2L"><code data-page-node-id="lnctuyjl9WA01wbb8zMVKp" data-pnid-children="YwiaJzG5lEmPKSTb6umNXt">task.succeeded</code></td><td data-page-node-id="pJqdVFWMF5ObwBedIR1sUk"><!--pnid:GPid9e0L1uP3jilsyicJGp-->任务成功</td></tr>
+        <tr data-page-node-id="jVdt0rCcT2ft1lIs6Dx0e4"><td data-page-node-id="csy06E2V0w0yGe8b6d7K5a"><code data-page-node-id="21svi2sTLkFgnefhBc5SYy" data-pnid-children="s8vS1k8rDt7Sty1JoiNnvn">task.failed</code></td><td data-page-node-id="nuqHUVZLep9DX6ajevrP0V"><!--pnid:mQwz6nYZxhEO25xwXVnn2j-->任务失败</td></tr>
+        <tr data-page-node-id="6IhK6wrGWyQ98UEexXdWph"><td data-page-node-id="JyFB5qCviAzKnpLgxmcIc1"><code data-page-node-id="vWUum1LST7CE7IpF1URvga" data-pnid-children="WxACrbJ9haJNtRSSdZIfxe">confirmation.required</code></td><td data-page-node-id="zpdJslCWgN3NgAJtKhiWfD"><!--pnid:E3JfZOlGVxtlITqrfLOK0O-->需要人工确认</td></tr>
+        <tr data-page-node-id="I8Tt46ugB13Y8RF7mUVz37"><td data-page-node-id="UCqp0H0GsG7FQr0yhB4Tvs"><code data-page-node-id="H0rSL0jMkkt2y7f2SjP5iN" data-pnid-children="MhxDUmMXpDIj8bxi3IHAPy">adapter.unhealthy</code></td><td data-page-node-id="iO2ACwoUUogdiLjtGxhs38"><!--pnid:tVCJSDJDdk4F31IDwjkjkd-->适配器异常</td></tr>
+        <tr data-page-node-id="IQ4ylrJO9Ho1CXOmZK10KD"><td data-page-node-id="wLyZCFA23UprVUnkSGkmXT"><code data-page-node-id="VNmNrDn76gdC6ufXQ1rpMM" data-pnid-children="aFHmv2rcsOkjBlSyrH6VPN">adapter.recovered</code></td><td data-page-node-id="8kS06OWx7GSoFjOAkJJNz5"><!--pnid:W9o0IOZsugv8E5aOHGRxTu-->适配器恢复</td></tr>
+      </table>
+    </div>
+    <div data-page-node-id="EHn5lqlBNNanBuTU1hoPiv" class="card">
+      <h4 data-page-node-id="AaLTXmhGMRq0kAbpRPWGdY" style="margin-top:0"><!--pnid:TGNYH86ZYwA3ccuzYaT0Df-->风险等级与确认</h4>
+      <table data-page-node-id="Yvd3g8RsoDA8NfqBpWsiTJ">
+        <tr data-page-node-id="qrLtx4L4auhp84rFlmduqz"><td data-page-node-id="WN14Pd9NINmAmqBicXrU6K"><code data-page-node-id="EDjrOUakW2t2t2FLqx2U8Z" data-pnid-children="aNbg8kteEjo3im5S2oMOWR">low</code></td><td data-page-node-id="uq7QLiXY0fHxC2lg77aV5b"><span data-page-node-id="mCT0S0yyswfoJSUnIypO8y" class="tag t-ok"><!--pnid:fZy3GcPIz7j1t2LzHBl25l-->自动批准</span></td></tr>
+        <tr data-page-node-id="KNB3vgaJS8yKgEWlLOtvIf"><td data-page-node-id="hczp8HjxUJaq9cKsqlnOkH"><code data-page-node-id="kJ2lzJVmHxHu25PkHHhJ37" data-pnid-children="QFUatt3UMFJao7Vc8j5aYM">medium</code></td><td data-page-node-id="Aef0tLyAKE8F8XHoL2nC6r"><span data-page-node-id="uKfxdzmrsYamibUOpCqABM" class="tag t-w"><!--pnid:bazn9nda16YvQwzGbE6V6j-->默认自动批准</span></td></tr>
+        <tr data-page-node-id="h9wYliGUMlY3kaUSrpG6AV"><td data-page-node-id="ouXgrNhFUoFyiVEgBGWMwi"><code data-page-node-id="HoT0icGJhsPek42UAkRkqn" data-pnid-children="UDQo3rioQXw8BZBvejrJc3">high</code></td><td data-page-node-id="V0iTYsrkfQNpcXntz53RLl"><span data-page-node-id="wyNTx1RvM5k6ngtxWA72RV" class="tag t-e"><!--pnid:gVDgdPzVRZhOPdN30dEvDx-->需人工确认</span></td></tr>
+        <tr data-page-node-id="ijrKNU2dda5gOces1NZVuy"><td data-page-node-id="V5ZD6k4YsEWahodDdIgbqL"><code data-page-node-id="KvGXcoS2ZMM7xzod6ffG8c" data-pnid-children="tAeTXdC85hiQvxfgq8WjBZ">critical</code></td><td data-page-node-id="DL7OthrHTe2OutVXODgdvY"><span data-page-node-id="Ir3H67HSFOxXKIMe97hNgn" class="tag t-e"><!--pnid:aS15tBwh8mIxoe6G8CVrIm-->需人工确认</span></td></tr>
+      </table>
+      <p data-page-node-id="9aWpJtG5LIj9brLYZ8LBxs" style="font-size:13px; color:var(--muted)"><!--pnid:S1BEiasNaGP4YA7uVmC4IK-->保存 / 删除 / 发送 / 付款等高风险动作标 <code data-page-node-id="pfi1G0aeJHuIO9iCGYXkMh" data-pnid-children="cZ0uzh1kmeBYHAqsy6mgav">high</code><!--pnid:ih5Fm3XxnhRJnu2ajuV6T8--> 或 <code data-page-node-id="024bCtzN4BDuiFxROxTAQd" data-pnid-children="l83yFc5AB9gbkNXlNbJdgZ">critical</code><!--pnid:c8s2z1ze5f6Bo6fgIM07qc-->，Bridge 自动发 <code data-page-node-id="hlRzl3NX8HiRxBCk1E96Sh" data-pnid-children="Oiwivaw6ygg8iTxl6ZVx20">confirmation.required</code><!--pnid:DFD22oZioS8BhCEtCeWT66--> 事件，载荷含 <code data-page-node-id="tweRbrEYNeWz3xe9kujTF6" data-pnid-children="aCoealySonI9O5OVxK5unH">confirmation_id</code><!--pnid:0oQsBPS1VP2yFBqzUMDg3n--> / <code data-page-node-id="9rh5HMLSi5VPEzVJ1P3pIB" data-pnid-children="HOlMUKxB7HNYwMofPbnxwt">task_id</code><!--pnid:RcRQV5pPVywcxItt4oWOs3--> / <code data-page-node-id="qkgZ2gXIxp3UmdfgzHsyGi" data-pnid-children="wpJWt7P6ceiG7HChQioxi2">adapter_id</code><!--pnid:GNyhDC1qRhTYlGjSWeJJiP--> / <code data-page-node-id="qJDZPav4HJCzFvhTBrh4QZ" data-pnid-children="1rioIdtZKz4TSfnOLMGbcQ">capability</code><!--pnid:e0cvQLUTckPCC9TCmFCOn2--> / <code data-page-node-id="lDv1my60VEylriwuoAWR0S" data-pnid-children="HtYY0Gw59IhNBoAxrml8za">reason</code><!--pnid:wRpmkUFioKWwU6QVye65D0-->。</p>
+    </div>
+  </div>
+  <div data-page-node-id="xGfYwMeZwyKg7WSqKa9GTL" class="note"><b data-page-node-id="gmWLHzE41USt5ciat5RyM1"><!--pnid:kJCcjWbqXQ9vOAkAVghsnW-->事件单路原则：</b><!--pnid:qrDDt5cSGRIWKiCFgBIZCU-->所有外部事件统一经 <code data-page-node-id="Hes8dbvxLGv4pmyMMV6rtk" data-pnid-children="Q9ZkFrbQC7kOuuPbq8sfed">EmitEventAsync</code><!--pnid:HANgItYxLrl5y4qosnQ3JN--> → EventBus 单路发布。<b data-page-node-id="VYQAB3cETWX4ryHQERLIVt"><!--pnid:DhlD7xSHN42ADXczpRnIQ4-->不要在 <code data-page-node-id="EPyKBsaAXFBla1WWSvqvjf" data-pnid-children="X4PtWfIkXYzZiF1QylkMMi">AdapterInvokeResult.Ok(data, events)</code><!--pnid:QLWONdzGsaiDqG4rlpyplt--> 里再携带同一批事件</b><!--pnid:ifQLpbVhlFvWQ98ocT7KxA-->，否则会重复推送。</div>
+</section>
+
+<!--pnid:Yqsnaos3zjPWv8iqsXp0aV--><!-- 8 配置 -->
+<section data-page-node-id="TQDLELAAtBKAu4kvxVINkV" id="config">
+  <h2 data-page-node-id="vnm8l0BNQid5PeRzj7wRUt" class="sec"><span data-page-node-id="FeCN02Vi9RXyzEeHcrIbFb" class="n"><!--pnid:R2alUKCdWB7LmcL8T0pjrS-->08</span><!--pnid:4bFU6Eydbf2zKwa8IgbXEv-->配置说明</h2>
+  <div data-page-node-id="UVdt14YI3YIi2m8oWvRYpU" class="code"><div data-page-node-id="rfIXpi7jH5iKNRUUIJ2qnM" class="bar"><span data-page-node-id="O2tvab643VInn4aNv6aZpl"><!--pnid:ri0PluIx9O7pbgaHeCu6eP-->config/bridge.json</span><button data-page-node-id="05Ns6zRFA8H1l5R6nDP2Li" class="copy"><!--pnid:gGiek58ogjVFtWi7G8fg8E-->复制</button></div><pre data-page-node-id="8Yn4ZfxTTVfJ1cdpqI5c0D"><code data-page-node-id="DXroZHwMEaLd07Bw9MRs0W" data-pnid-children="qpFl2glrDCNBiVQpJR5eL1">{
+  "bridge_id": "deepseek-harness-bridge",
+  "pipe_name": "",
+  "auth_token": "",
+  "state_directory": "",
+  "max_clients": 16,
+  "max_message_bytes": 8388608,
+  "default_timeout_ms": 30000,
+  "enable_remote_shutdown": false,
+  "policy": {
+    "auto_approve_risks": ["low", "medium"],
+    "denied_capabilities": [],
+    "confirmation_timeout_ms": 120000
+  },
+  "external_adapters": [
+    {
+      "id": "sample-external",
+      "host_path": "../src/DeepSeekHarness.Bridge.AdapterHost/bin/Debug/net8.0/DeepSeekHarness.Bridge.AdapterHost.dll",
+      "adapter_path": "../src/DeepSeekHarness.SampleAdapter/bin/Debug/net8.0/DeepSeekHarness.SampleAdapter.dll",
+      "enabled": true,
+      "restart_on_crash": true,
+      "max_restarts": 3
+    }
+  ]
+}</code></pre></div>
+  <table data-page-node-id="dBledzIxxZDNt3Np3yQGZp">
+    <tr data-page-node-id="gsEOvAegxzxvCi9cjuWL8n"><th data-page-node-id="rYDAZbkCOood3uyQk2biCN"><!--pnid:W2ySnGsUetEd8csK56RCue-->字段</th><th data-page-node-id="R0EnscGXauu6kvzDDhgqRc"><!--pnid:02H4UxY4Zr89eQsPRg732l-->含义 / 默认</th></tr>
+    <tr data-page-node-id="1gfqTHzirpvOzH4fNlFKEw"><td data-page-node-id="JxLnmLuiLG9t4D60x0GLFZ"><code data-page-node-id="TpuEXBc9oSzmjlKpknHTnr" data-pnid-children="CRcJY7eUay5Vw0Kr56D3DE">pipe_name</code><!--pnid:sC9IeyOpSCskQCsjtrWNZi--> / <code data-page-node-id="yV6DmvsQwPhoVKxp4Nf1hJ" data-pnid-children="E4TnkFezuNjCc1EFVYlIlf">auth_token</code></td><td data-page-node-id="2Ig2tqBeJQmo3jErwgcrDq"><!--pnid:vOf4XCpGOfCZIZYt34dquV-->留空则首次启动自动生成并写回配置文件</td></tr>
+    <tr data-page-node-id="Qzm63MkYJHAQIoNxWm1oFn"><td data-page-node-id="xxFgCCvYz3hojiEgG2vPfN"><code data-page-node-id="57WGHP1dvbk77HxMs63UQs" data-pnid-children="XyOG1JAwYdCWLnZZh1dMYP">max_clients</code></td><td data-page-node-id="9sOs4BB4SMIZNIIwoi9h1t"><!--pnid:aJKGEL9ASgVjLmMPSePZ6w-->最大并发客户端，默认 16</td></tr>
+    <tr data-page-node-id="hbIbGBwBDs54u60Za5JcmC"><td data-page-node-id="U578vjy1AgM0QPaQyh6wQD"><code data-page-node-id="luX0SIbLuTIw1mG4cqTejP" data-pnid-children="lfHTYbfIm06ySdFdvsD9kz">max_message_bytes</code></td><td data-page-node-id="LBHItyKYa2ATEKzewQaplN"><!--pnid:PefzQl4UISnN4WjiVVBkAQ-->单帧上限，默认 8 MiB</td></tr>
+    <tr data-page-node-id="qmBO0r2oM2DNoY7BYTEixN"><td data-page-node-id="Jzc1pzAmp2mEXeHjA7VLjg"><code data-page-node-id="hxQIO8AP9ASOqEFdq6hhVI" data-pnid-children="J08VQyWmXqEUfgLqbBiQbM">default_timeout_ms</code></td><td data-page-node-id="p9qSWWWAx5x8i8Nwju7kbb"><!--pnid:emPXHfMIGL5xDr442mwhqd-->默认任务超时，默认 30000</td></tr>
+    <tr data-page-node-id="v5DQ8VBGq3RSHas8Q4ydSY"><td data-page-node-id="5Yt5zMoFsTjdw36dVkerOg"><code data-page-node-id="JHiOsgJc1MnQkbCuhFABjN" data-pnid-children="NCVafIbMtqUNhQ2psWI6Bc">enable_remote_shutdown</code></td><td data-page-node-id="DCkqTSbQOFCijqLjw4y6vk"><!--pnid:GXUitjtLt3TeDYhwYfbbXu-->远程 shutdown 开关，默认 <b data-page-node-id="jKKWCcoUhrNCYM8l17N7pd"><!--pnid:Dt0B40l7rEuPllW0keGKnK-->false</b><!--pnid:z4mlMDhLfi7ukjrme2ajue-->（安全）</td></tr>
+    <tr data-page-node-id="PX5f4Rp1aBWpv6TVyqylV1"><td data-page-node-id="w73hwC7fzrcdmsIrB4GO1s"><code data-page-node-id="qrwu392NzzdjJT7iILuBlX" data-pnid-children="oEPCyrLwvSxWwTFSH4XLmt">auto_approve_risks</code></td><td data-page-node-id="aB3gUfQKKAuqt2MbFcOQb2"><!--pnid:P76REVCJ1YzAlKGKYZlrUE-->自动批准的风险等级，默认 low + medium</td></tr>
+    <tr data-page-node-id="GSZWZQJ8w4ryQXft9yGaYk"><td data-page-node-id="g8oKCeZ8en7uEGtb7zka7u"><code data-page-node-id="FS0tSVaJNlzFRj0oDL4jn9" data-pnid-children="SH8XjbSqE7U3bhNubw0vga">denied_capabilities</code></td><td data-page-node-id="Ae2sj2FKxj4rYQ0edm26VV"><!--pnid:wsXaG1jE8BBPx1aemXnRBh-->能力黑名单</td></tr>
+    <tr data-page-node-id="mOiCjg1xTdFphrPjDaNchd"><td data-page-node-id="GfO1fnPFXtsZwa06qgdhta"><code data-page-node-id="DJL9XrNZ9073asEClctJji" data-pnid-children="nLpWsGMX5lAivTFLD1u7C0">confirmation_timeout_ms</code></td><td data-page-node-id="N0E3NQtB7MLzWA7tTblOcJ"><!--pnid:29IjImTl3dq00PfDJicnRA-->确认等待超时，默认 120000</td></tr>
+  </table>
+</section>
+
+<!--pnid:p3pGbsMgaZGs5Qp0O3eID7--><!-- 9 L1 插件 -->
+<section data-page-node-id="QR1Webmyt8d9D9EQ5jqkct" id="plugin">
+  <h2 data-page-node-id="26ht6wNZ65ArGBKeOTqgc0" class="sec"><span data-page-node-id="8VEoGojZT76ftNUoMCY17R" class="n"><!--pnid:eAJZ5cpGnQmcQla8lfckfW-->09</span><!--pnid:GcPPpQllFHys5x703wzDsT-->L1 · Harness 插件接入（4 种方案）</h2>
+  <p data-page-node-id="r6lT91fsw0KYlwAH7t4Gav" class="secdesc"><!--pnid:xJArToatoQJDVY4ceVnWcW-->连接信息统一从状态文件读取：Windows <code data-page-node-id="VKXOSn5th8ABba9X8qXL5H" data-pnid-children="GLjmhJz14UYfV0JZUAnyn7">%LOCALAPPDATA%\DeepSeekHarnessBridge\bridge.json</code><!--pnid:3onKrXzJ5EXmmoeOeKiqFU-->，字段 <code data-page-node-id="swQZ9vSgJEZOVaMpBhuEtX" data-pnid-children="61O6TKbrFTyrDat6VWogHx">pipe_name</code><!--pnid:Qeq9IO1Aj5TnXcEPxUHTse--> / <code data-page-node-id="gmzV5GUqPpsqpRMoxKcq7P" data-pnid-children="E63IAXaQEYiA9EqazjKUcR">auth_token</code><!--pnid:8FQy64Ck6tmp2VrOz6rbIS--> / <code data-page-node-id="vnKcnK68ZneEH4v550DIZj" data-pnid-children="i0wfp52PzqW2IlfJDDtm0K">pid</code><!--pnid:ZgSETX0LtyPcdUHPLNKFHB-->。默认 pipe 名 = <code data-page-node-id="AiY8e99knnBWWJxcMgpSqd" data-pnid-children="YGz8YfSvNeL4RTBX8k7q2D">deepseek-harness-bridge-&lt;UserToken&gt;</code><!--pnid:zj9VT3FyaZeikQ2EYroemZ-->。</p>
+  <table data-page-node-id="puedySllIhgLavn2mLnAkC">
+    <tr data-page-node-id="0CPlBAt8KaI32vdYZmVdUY"><th data-page-node-id="LJTY6nis7WSQAx5PGdZ9nC"><!--pnid:wkLqfLTEurgGfDIWHT2Ykt-->方案</th><th data-page-node-id="dJYfiqN3CJMCJqcdiJc2ID"><!--pnid:vOWREKKFOsvLMWTWyyqmFV-->适用</th><th data-page-node-id="ox2cqLdw2MFGhtSr2YittQ"><!--pnid:44gAduHSRwbFQbZmiw5ica-->改动量</th><th data-page-node-id="0HDoJT0mv7jKSCOxezZfPz"><!--pnid:rUuJoHbOthp4mxT7vVMwvG-->事件/确认</th></tr>
+    <tr data-page-node-id="UaEvR0t030bMDAaUaVO8NI"><td data-page-node-id="m3j81KskpB4KH2l6ZMdzXM"><!--pnid:Xi7AE1Dn3Qph8Rgo2BeTsY-->A. 拉起 CLI</td><td data-page-node-id="BcBQBPtXmVxBA4BRZw3M4t"><!--pnid:6XJg09vgMtOVs2Po966QD7-->最快跑通；能执行本地进程</td><td data-page-node-id="1rYAH32aI1Bltz4LAtHgFZ"><span data-page-node-id="1ueoLrEMSe386Rs0n9LgAm" class="tag t-ok"><!--pnid:q5VyN1DDSLmWGH9bumsGJy-->最小</span></td><td data-page-node-id="arAA6KoSqxrP43aSOzFC2g"><!--pnid:zC8lEHqU1AGgcPPBygoWpI-->弱</td></tr>
+    <tr data-page-node-id="JnBjjLgPplYJFhdDbGNpwc"><td data-page-node-id="8onjvmYZqv7SIDHiP17wyn"><!--pnid:pn6DN6ORWslhV8qRyBg7gP-->B. Python 原生客户端</td><td data-page-node-id="oP8I2FdhFYwbkXV7yoVYVW"><!--pnid:Q6NYx4eJ5DC4tCtUvuTg38-->插件是 Python</td><td data-page-node-id="p50dUvBY5Cexfntwf18lu2"><span data-page-node-id="6G7TRVWohnmHxNoEZ3Bk8Q" class="tag t-a"><!--pnid:J4FblLLrlfcFjSPASnkZhd-->中</span></td><td data-page-node-id="ykV3anMRI1T2tP1Us0wnkL"><span data-page-node-id="KahBvra03u82nbSuJy9Sl5" class="tag t-ok"><!--pnid:GIbWPbVGJPiIDDBufMVPsj-->完整</span></td></tr>
+    <tr data-page-node-id="WC3bIpGMXB3TepK6dA1T2v"><td data-page-node-id="ahdwQSAv8GjOaxXsLOmK6c"><!--pnid:GXixhSLRf48F6PjqLRpe9t-->C. Node/TS 原生客户端</td><td data-page-node-id="C0kxZQAslLfbf0QnTVVyQR"><!--pnid:Yao6fIBSUaAcITIADjXG70-->插件是 TypeScript</td><td data-page-node-id="EqC7u9hg6SvfTd24T23mTQ"><span data-page-node-id="ahPmTR9ZHxEgWrpM2fNk22" class="tag t-a"><!--pnid:D0tZELKasa11yM1T4XkVbz-->中</span></td><td data-page-node-id="SjMUdyoOeFwJmUsJd17Adv"><span data-page-node-id="OLVCGhFVtxXHtWfUZqcNID" class="tag t-ok"><!--pnid:DjUFnZyr0wiGgnpZnfhEHG-->完整</span></td></tr>
+    <tr data-page-node-id="1S0GI5YNO9elmHpSMe3fg8"><td data-page-node-id="DrJWnp6UJnZrD80CBp6Tcs"><!--pnid:gQfHl9wtxhlnyhSS8IWWyG-->D. C# 引用 Contracts.dll</td><td data-page-node-id="UgC8MEcMTAvVCsWuGZALtj"><!--pnid:3pPfr6N6BUhEI4ScbGX6Wz-->插件是 .NET</td><td data-page-node-id="hIKB20EGVDSHAFIO4JgP2P"><span data-page-node-id="knnmwpdkoJ9pbGS5hDgTUY" class="tag t-ok"><!--pnid:rn1HM3gkAZ695QUfr9CFOb-->最小</span></td><td data-page-node-id="teI9Ol2O7PFqn65urX37hy"><span data-page-node-id="IsAwguCmdtKXAM4OCC1H5z" class="tag t-ok"><!--pnid:5fwy0OZCgLBNllJki1fV6T-->完整</span></td></tr>
+  </table>
+
+  <div data-page-node-id="59j8Vvqnp2p49Keogo2C7G" class="tabs">
+    <button data-page-node-id="LOnxorTQLD3Dt1JpfKyyYQ" class="tab active" data-t="pA"><!--pnid:FEq2Kb1kp0TWgfnUrP48OD-->A · CLI</button>
+    <button data-page-node-id="o1WlwqV3PrNpKpOYMFnMV4" class="tab" data-t="pB"><!--pnid:kO7EFnrGO3GLK31xCAXiie-->B · Python</button>
+    <button data-page-node-id="a7IRMkOllg0qpY4bhlMSeg" class="tab" data-t="pC"><!--pnid:I7jCV6tvayIMJzWBWvuVDk-->C · Node/TS</button>
+    <button data-page-node-id="OyBfpxCBn2EGjj5G2nanJH" class="tab" data-t="pD"><!--pnid:W6nZebiq1hG2xDJdy4pNcZ-->D · C#</button>
+  </div>
+
+  <div data-page-node-id="DW4mNcyJjQXlbLlLJ5ELBu" class="panel on" id="pA">
+    <div data-page-node-id="YaOXkCBZnSGqWVeQNgNNYR" class="code"><div data-page-node-id="rXgS7M4T3Z0BBxWNp8Jvmu" class="bar"><span data-page-node-id="QRE2vN4aKXxOaEb8bH1RkD"><!--pnid:GNyp77d6zROlyHAVC4huXf-->CLI 调用（全局参数位置不限）</span><button data-page-node-id="9c1ocxa665OPnhQGtuj3uT" class="copy"><!--pnid:hjXVj3YBfCHY2WBpxfXyTL-->复制</button></div><pre data-page-node-id="f9KMuQCRGCByj43BpEiCu1"><code data-page-node-id="IyCGaNdR7kt3Mlg7phuQdt" data-pnid-children="guEd3d49d9776MXJJ9YbgQ">DeepSeekHarness.Cli.exe --pipe &lt;pipe_name&gt; --token &lt;auth_token&gt; status
+DeepSeekHarness.Cli.exe --pipe &lt;pipe_name&gt; --token &lt;auth_token&gt; list
+DeepSeekHarness.Cli.exe --pipe &lt;pipe_name&gt; --token &lt;auth_token&gt; \
+  invoke --adapter echo --capability echo.echo --params '{"text":"hello"}' \
+         --timeout 10000 --idempotency-key task-001-step-03</code></pre></div>
+    <p data-page-node-id="uUdQg839WOTRCy2OGKfPT9" style="font-size:13px; color:var(--muted)"><!--pnid:VjKaeB17RYXtwBRRMINhkL-->局限：每次调用新建连接；<code data-page-node-id="Uv5lkQfami2ROlI7XaYCQU" data-pnid-children="uAPf0rjZjCOVGLx3LULoQ5">subscribe</code><!--pnid:8I267qZWrjLYoOTy9BGE6G--> 长连接事件不适合逐次拉起。需要事件/确认时用 B/C/D。</p>
+  </div>
+
+  <div data-page-node-id="5CH1UUAJVCy3wtdR2fxHKQ" class="panel" id="pB">
+    <div data-page-node-id="W9xjdxEcOHqQMB53Ze6pRD" class="code"><div data-page-node-id="8J1q8aSRvojufYkZoO7zRh" class="bar"><span data-page-node-id="S2og9ADnKgE83tfit4YD82"><!--pnid:wMjNw5MLoUYrgFPPzVSBij-->Python 客户端骨架（分帧 / 握手 / 关联 / 事件 / 确认）</span><button data-page-node-id="3bA0tXNjmGahdAOZAhGXdc" class="copy"><!--pnid:ue8emowAis09LBgO47Ck4P-->复制</button></div><pre data-page-node-id="U5vpRRlLShOt4bm8MZjxw6"><code data-page-node-id="RzOBoe9AvLgDZYZlrAuOZa" data-pnid-children="TPpxdMCpC4ji5Uud1aIdUR">import json, struct, threading, uuid
+MAX_FRAME = 8 * 1024 * 1024
+
+class BridgeClient:
+    def __init__(self, pipe_path, token, client_id="harness-plugin"):
+        self.pipe = open(pipe_path, "r+b", buffering=0)
+        self.pending = {}                 # id -> [Event, result]
+        self.on_event = lambda e: None
+        self.lock = threading.Lock()
+        threading.Thread(target=self._read_loop, daemon=True).start()
+        ack = self.send({"type": "hello", "client_id": client_id,
+            "client_version": "1.0.0", "auth_token": token, "protocol": "1.0",
+            "capabilities": ["invoke","cancel","subscribe","confirm","status","list"]})
+        if ack.get("type") != "hello_ack": raise RuntimeError(f"握手失败: {ack}")
+
+    def send(self, message, timeout=30):
+        mid = message.get("id") or f"{message['type']}-{uuid.uuid4().hex}"
+        message["id"] = mid
+        ev = threading.Event()
+        with self.lock: self.pending[mid] = [ev, None]
+        self._write(message)
+        if not ev.wait(timeout): raise TimeoutError(mid)
+        with self.lock: _, result = self.pending.pop(mid, [None, None])
+        return result
+
+    def _write(self, message):
+        data = json.dumps(message, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
+        self.pipe.write(struct.pack("&lt;i", len(data)) + data)   # 小端 4 字节长度
+        self.pipe.flush()
+
+    def _read_exact(self, n):
+        buf = b""
+        while len(buf) &lt; n:
+            chunk = self.pipe.read(n - len(buf))
+            if not chunk: raise EOFError("pipe closed")
+            buf += chunk
+        return buf
+
+    def _read_loop(self):
+        while True:
+            n = struct.unpack("&lt;i", self._read_exact(4))[0]
+            msg = json.loads(self._read_exact(n).decode("utf-8"))
+            if msg.get("type") == "event": self.on_event(msg); continue
+            mid = msg.get("id")
+            with self.lock: slot = self.pending.get(mid)
+            if slot: slot[1] = msg; slot[0].set()
+
+# 使用
+client = BridgeClient(r"\\.\pipe\&lt;pipe_name&gt;", "&lt;auth_token&gt;")
+client.on_event = lambda e: print("事件:", e["event_type"])
+client.send({"type": "subscribe", "event_types": ["*"]})
+result = client.send({"type": "invoke", "target": {"adapter_id": "echo"},
+    "capability": "echo.echo", "params": {"text": "hello"},
+    "options": {"timeout_ms": 10000}, "idempotency_key": "task-001-step-01"})
+assert result["status"] == "ok", result.get("error")</code></pre></div>
+  </div>
+
+  <div data-page-node-id="OhqpT49zGNCGcY43SfxIcT" class="panel" id="pC">
+    <div data-page-node-id="aH72oApdV1CT3h18B8LQh2" class="code"><div data-page-node-id="OqSelfP4X28ysai9j3Vegx" class="bar"><span data-page-node-id="JcQlA7LCBNQhKlnhdjKNZ5"><!--pnid:vw7KmFrsNKkYYxwEvDevUr-->Node/TS 客户端（自维护缓冲区处理黏包）</span><button data-page-node-id="XjFQkS0QivxiFZuST7Wwh5" class="copy"><!--pnid:CGXtgoaBZ6MZKOL5Hqxs9J-->复制</button></div><pre data-page-node-id="lDI6PmuzkiQyOhY9MGfPK3"><code data-page-node-id="IoZ5JIwWNaAi2SJzzeXYvh" data-pnid-children="0DlpGa8LPsNeNDgeK0nggx">import net from "node:net";
+import { randomUUID } from "node:crypto";
+
+class BridgeClient {
+  private buffer = Buffer.alloc(0);
+  private pending = new Map&lt;string, (m:any)=&gt;void&gt;();
+  onEvent: (e:any)=&gt;void = () => {};
+
+  constructor(pipePath: string, token: string) {
+    const socket = net.connect(pipePath);
+    socket.on("data", c =&gt; this.feed(c));
+    this.send({ type: "hello", client_id: "harness-plugin",
+      auth_token: token, protocol: "1.0",
+      capabilities: ["invoke","cancel","subscribe","confirm","status","list"] })
+      .then(ack =&gt; { if (ack.type !== "hello_ack") throw new Error("握手失败"); });
+  }
+
+  send(message: any, timeoutMs = 30000): Promise&lt;any&gt; {
+    const id = message.id ?? `${message.type}-${randomUUID()}`;
+    const payload = Buffer.from(JSON.stringify({...message, id}), "utf8");
+    const header = Buffer.alloc(4); header.writeInt32LE(payload.length, 0);
+    return new Promise((resolve, reject) =&gt; {
+      const timer = setTimeout(() =&gt; reject(new Error("timeout")), timeoutMs);
+      this.pending.set(id, m =&gt; { clearTimeout(timer); resolve(m); });
+      this.buffer &amp;&amp; (globalThis as any).__sock?.write(Buffer.concat([header,payload]));
+    });
+  }
+
+  private feed(chunk: Buffer) {
+    this.buffer = Buffer.concat([this.buffer, chunk]);
+    while (this.buffer.length &gt;= 4) {
+      const len = this.buffer.readInt32LE(0);
+      if (len &lt;= 0 || len &gt; 8*1024*1024) throw new Error("非法帧长度");
+      if (this.buffer.length &lt; 4+len) return;   // 帧未收全
+      const msg = JSON.parse(this.buffer.subarray(4,4+len).toString("utf8"));
+      this.buffer = this.buffer.subarray(4+len);
+      if (msg.type === "event") this.onEvent(msg);
+      else if (msg.id &amp;&amp; this.pending.has(msg.id)) {
+        this.pending.get(msg.id)!(msg); this.pending.delete(msg.id);
+      }
+    }
+  }
+}</code></pre></div>
+    <div data-page-node-id="wfJkkeV3PXHTAwQVd69cj2" class="note"><!--pnid:wy2WuCNJ0kQKUoeyFKI0cO-->示例为要点节选：实际需在 <code data-page-node-id="zcM1jAyZPhi3SVXYo9k2Ir" data-pnid-children="5EOrLXfPMftddlTw9zR91L">send</code><!--pnid:7CIKT9UhScrCsZqooWXDBJ--> 中持有 socket 引用写入（上面用 <code data-page-node-id="YiSOe6dNqsgm5xNiyAgZxp" data-pnid-children="04w8GtOzNhAXKlu2BBFcZN">__sock</code><!--pnid:24R7ktIOG20iqdJjL4JWrp--> 仅示意）。关键是<b data-page-node-id="B5ekmCv0DbnfuVaOi3vfZs"><!--pnid:3kQAW6Pq2dCjxegqUkGr1Z-->自维护缓冲区</b><!--pnid:L5ZHiUZC3dWbUPYksBy36k-->，因为 data 事件不按帧边界到达。</div>
+  </div>
+
+  <div data-page-node-id="LuAIlg8Tlu6nGgLIHG1V6n" class="panel" id="pD">
+    <div data-page-node-id="u6lAiE6pLEoMG1JJ6vdhxn" class="code"><div data-page-node-id="pWRhto5O5UcEd779U0Q6az" class="bar"><span data-page-node-id="4t26R2wBHgCkdT1QGUerHv"><!--pnid:Hn8E3YAosb32kgBvAfHKjx-->C# 直接复用 BridgeClient</span><button data-page-node-id="VbVWZlEQbFzAS0njxTbgff" class="copy"><!--pnid:q97gQpGgi717ZER0aBkzSQ-->复制</button></div><pre data-page-node-id="Evxh0wdxcRjObMLI1JDWQC"><code data-page-node-id="Uf3KtPwKPBqb2U8phyinp2" data-pnid-children="7iWPYkM5HHxEa5OeJeKANC">await using var client = await BridgeClient.ConnectAsync(pipeName, authToken);
+await client.SubscribeAsync(["*"]);
+client.EventReceived += evt =&gt;
+{
+    if (evt.EventType == EventType.ConfirmationRequired)
+    {
+        var cid = evt.Payload?.GetProperty("confirmation_id").GetString();
+        // 生产环境应展示给用户确认，不要静默批准
+        _ = client.ConfirmAsync(cid!, true);
+    }
+};
+
+var result = await client.InvokeAsync(
+    capability: "text.set",
+    parameters: JsonSerializer.SerializeToElement(new { text = "hello" }),
+    adapterId: "notepad-uia",
+    timeoutMs: 10000,
+    idempotencyKey: "task-001-step-01");
+
+if (result.Status == ResultStatus.Ok) { /* 成功 */ }
+else if (result.Error?.Retryable == true) { /* 可安全重试 */ }</code></pre></div>
+    <p data-page-node-id="gUOel20NuPX0y3p7oWBbsA" style="font-size:13px; color:var(--muted)"><!--pnid:FQ74xwgq68zZkIonsgViHD-->可用方法：<code data-page-node-id="AGFTAczb8hYN5yBBG0o0c9" data-pnid-children="HAoxm2E8RKasaYHH2UxLrb">ConnectAsync</code><!--pnid:r3V9CDGiYg0njn20sLwejn--> / <code data-page-node-id="iPP5Bhu0nRudTCkY4vonuW" data-pnid-children="hZ7UE5llVWOra1fovSKKVj">SendAsync</code><!--pnid:1e269vPopmrZgkwABczQFI--> / <code data-page-node-id="4y1akEMo4CiaiSTHPshuRE" data-pnid-children="sk2ccV71LmwghPIcWUw33I">InvokeAsync</code><!--pnid:0N9hb7F9l1m8LVL6D5r3kR-->（含 <code data-page-node-id="HQkgTETz85GrEt0dZoATzg" data-pnid-children="NAWlyg8mY0wclkHwLGZTXc">TargetRef</code><!--pnid:BOoufrd9N5gLELMMhoH5x9--> 重载）/ <code data-page-node-id="ztK2NlNdMcgcqUovIzx9p1" data-pnid-children="nJIe0QajXFa7hctmfBeS1L">SubscribeAsync</code><!--pnid:vhQIhHdluH1hsvmtuGACyx--> / <code data-page-node-id="mR4eYvHnVpec6mnUdMnYtx" data-pnid-children="3oZFDnRIyxMKS2Nx8q2eUw">StatusAsync</code><!--pnid:nE6LLKj2hLjMLGOz74j2rg--> / <code data-page-node-id="oEjwU10JtZ5vEVv6mm6bBw" data-pnid-children="B1YDGlLzEUhCgz57Sh0Vhj">ListAsync</code><!--pnid:KyLCTSoH3yki27OPSgBPlU--> / <code data-page-node-id="pCTgKPVnCZcAtbA5n9qKSs" data-pnid-children="pFuAbl0IDFGPbqclAzkTDA">CancelAsync</code><!--pnid:JPKO3v3yvrCZRS1GHowijE--> / <code data-page-node-id="0ntzne1LvhpGwECkYMBJgo" data-pnid-children="5nxMfdxaNnDYnI9TiFI4xZ">ConfirmAsync</code><!--pnid:m6YSDkDGJICwEOULfX9Wsx--> / <code data-page-node-id="SoGtrN4gf7tbmWqLRqpc3T" data-pnid-children="9ZPEFLWvLLI9qVfvL4QyCu">PingAsync</code><!--pnid:2pUvJ6dfd86FRIPtUcqTbV-->。</p>
+  </div>
+
+  <h3 data-page-node-id="iUgQSdrlAZUSWP878cZmRX"><!--pnid:uQK6qt9nn0rV9VWDT8PBeN-->工具映射设计</h3>
+  <table data-page-node-id="zAtaANMmYrW7V8kfXRRkX0">
+    <tr data-page-node-id="1a7139tymvRw5bhABZTA1V"><th data-page-node-id="OybsFk7NVZzOfui0k9FzaB"><!--pnid:y2qHbjPeMhFaQ9uTmnn2Oj-->Harness 工具</th><th data-page-node-id="Lf9RB79gNJjBypdvehtnt5"><!--pnid:geXv62ojukJb4zuVdcD2k8-->映射到 Bridge</th><th data-page-node-id="wRmdUDpndrHoYcl7bKk04h"><!--pnid:uTTx016jLttTRCR78BGq51-->说明</th></tr>
+    <tr data-page-node-id="ZoVrLNUf9DElWjZVjpFJoP"><td data-page-node-id="pKKSnjq5b8kBAvwsXcC2fe"><code data-page-node-id="vha6wMw7fEPkD0rOEVtMQa" data-pnid-children="SyqR49m8ZfdzB79lCKpCRs">app.list</code></td><td data-page-node-id="FL2VQvymEHpAlXC8VdJJcO"><code data-page-node-id="XHM7KTRaQqGZZTYxwEAFgQ" data-pnid-children="TqihuVtxXmxrjgsGZcflYe">list</code></td><td data-page-node-id="1KeeEYNnQZmM05lKty8MiB"><!--pnid:3hU24drPuRME765LnrYPBQ-->返回已注册适配器与能力</td></tr>
+    <tr data-page-node-id="qiC6eclp8QBO6xhPNQn3qK"><td data-page-node-id="c41eO1RFWsALZsPoGzOviW"><code data-page-node-id="LQNcGeIEkP8xhyZc7sxy0v" data-pnid-children="XE6tfTfPHIstv2tBOIfj34">ui.snapshot</code></td><td data-page-node-id="9F4frqxmVqoDZ3r9KVSKxJ"><code data-page-node-id="mI3xihxZGuE8OnB6oAmwgN" data-pnid-children="8lzkogLYu4tQ37Fk8UABoi">invoke</code><!--pnid:3kTNT1GMyr12eSeZS0Wqc1--> → <code data-page-node-id="fgVNy1hO5E7CCHwGv466FY" data-pnid-children="IC9K3uatxI2jIbjfe6h7gW">&lt;adapter&gt;.snapshot</code></td><td data-page-node-id="TDH5krEdVVW1NXQuyGp791"><!--pnid:KkQezCq6uoOzYqNbQVMje2-->带 snapshot_id，后续操作校验版本</td></tr>
+    <tr data-page-node-id="XdMyWC4ZDVVSKbctmyA8dH"><td data-page-node-id="eKThK82BpPSP6aaUWSur1g"><code data-page-node-id="8ZrjvpEaWi9nKowN2ri8x6" data-pnid-children="bAq71mxISHKJZ8fgqGMUHn">ui.invoke</code></td><td data-page-node-id="JWG90KcvWP8BvEVcAY2oZQ"><code data-page-node-id="E53IRJE9M01IHTV6MP9efc" data-pnid-children="iR1KmqhkbxuEqFM7iyDulE">invoke</code></td><td data-page-node-id="Ne1hNLAaxIIBdrs881D2uD"><!--pnid:kFl02CZKeV6CnAju28a9HV-->传 adapter_id / capability / params / 幂等键</td></tr>
+    <tr data-page-node-id="HgQvAZINUiKkQWYc5c1p90"><td data-page-node-id="7yyBmMN5A06nBrX3lCj5pz"><code data-page-node-id="dqoGO14k3AUzSbnkOKajUb" data-pnid-children="sBCvEkYblR8VAEU445UZoj">task.cancel</code></td><td data-page-node-id="52yeKvK8zvrcaPZ5lKl1qp"><code data-page-node-id="qBIEco151VncqTTw6Sv2n8" data-pnid-children="qKl9dsRwqlmpakH8o5V7JN">cancel</code></td><td data-page-node-id="3RqtBkIbNXhhepvOMPQEHB"><!--pnid:twLgsaMdslD2XLouRtxpjF-->传 task_id</td></tr>
+  </table>
+  <ul data-page-node-id="OOUDPD5c6Kjk9OvxxPFfHL" class="clean">
+    <li data-page-node-id="3UnLzftKXm6RAjMyhuagZe"><b data-page-node-id="dzlx4wqB3Eu4RpPYNvCXCy"><!--pnid:W0vRkwtNeCnYDDVT1qDbT7-->参数校验前置：</b><!--pnid:AMiUPr0oohg3lU9BZaLtys-->用 manifest 的 <code data-page-node-id="EiK9ROtp5Lop4VRVgQaFcl" data-pnid-children="zgb0sLTzxrh5kQRjwIawDx">params_schema</code><!--pnid:neuliFA48EJEJ7yO0n5W2l--> 在插件侧先校验。</li>
+    <li data-page-node-id="7DXZcwojoFFjWxMmGq1Rjc"><b data-page-node-id="FHKVZcsSvOupw9uu7AkzXv"><!--pnid:zWg5kNQ0mugFZIsteCxZTx-->幂等键由插件生成：</b><!--pnid:22A5Ei8IkvPItQh5YUe7uB-->格式 <code data-page-node-id="4jA6qLyi933LCTh1X2HHb3" data-pnid-children="7lhYX8V7WZcVytH7wpazXA">&lt;task_id&gt;-&lt;step_index&gt;</code><!--pnid:UCCcNUsBdRc1Hxp2evVUWm-->，重试复用同一键。</li>
+    <li data-page-node-id="a2CANoXTrEDV3nydtQMjWe"><b data-page-node-id="v5EfoU0zqSVKNnTghEYBQy"><!--pnid:I1qmwjKMEhg6JExTPDaWyZ-->确认不要静默批准：</b><code data-page-node-id="55fHmO5xJCwsNHKj4KQcCl" data-pnid-children="DUcEQcACoWax1JweD5CSbW">confirmation.required</code><!--pnid:k0VN95cRzjKw8cZjTaqdre--> 应落到用户可见界面。</li>
+    <li data-page-node-id="jkKnMOKDYiy4ApBvxtkTPg"><b data-page-node-id="lMm4H72Gzb9YRRJlqjh9bZ"><!--pnid:SgFdMirkD4klO2KcT6w5ED-->快照版本：</b><!--pnid:yg6qlCRaIIG7l5tYOIuyMG-->界面变化后 Bridge 拒绝旧快照动作，插件应重新 snapshot 而非盲目重试。</li>
+  </ul>
+</section>
+
+<!--pnid:kWhqInE9AnSck2hXiXaQ0r--><!-- 10 L3 适配器 -->
+<section data-page-node-id="yuQ0KYnw4tofdMHAByVpJP" id="adapter">
+  <h2 data-page-node-id="S44fTH6tVGl1nFBSK4IJpv" class="sec"><span data-page-node-id="DqgyIp92SJ23LNiz9WaYW5" class="n"><!--pnid:WzlwJFqUywLxbrAWABIeqM-->10</span><!--pnid:CC7CZnJoSyEVmdJOAjuZKe-->L3 · 应用适配器开发</h2>
+  <div data-page-node-id="V0dOJa1owWhLB8Nkdj5Lna" class="grid g2">
+    <div data-page-node-id="dItjQFBigNUp1wXEOY1Zs3" class="card">
+      <h4 data-page-node-id="DvH3e2INstYqjeZDcagQ8D" style="margin-top:0"><!--pnid:ovMnC3yKMJk40s7NSTFA0W-->内置 vs 外部</h4>
+      <table data-page-node-id="mDuclkkcXujBGKY4MlRMai">
+        <tr data-page-node-id="aKFyIOHYC9mYY16ZecSuMf"><th data-page-node-id="5cHzh5U4kyxtC0a8Rc7uqp"><!--pnid:rwSYyDodFQwKYnDRAOeUHL-->类型</th><th data-page-node-id="s31AWLom7302Ss3abZs9JQ"><!--pnid:VGZ78NFB1i88XKvpH6VxJm-->运行方式</th><th data-page-node-id="tcZagZtThTJ6SfNDrjxaci"><!--pnid:APVzXMuixSmcRU4X7p3e5c-->适用</th></tr>
+        <tr data-page-node-id="EXymAcqt7JNWpNeYM8nAoQ"><td data-page-node-id="aQtLtTGYio9AhAhY3sovbI"><!--pnid:j2QueGcCOEMxyYw6n8G8iM-->内置</td><td data-page-node-id="l1mWjAhMQVsgHu8h7Zu4Jw"><!--pnid:bU4BSXxC3jNRhOeQgCi10s-->Bridge 进程内</td><td data-page-node-id="wv1LSdXhTp2jBAOEyYCOyt"><!--pnid:GBMBeTvOAIWAszl2mrd7R6-->无外部依赖、轻量、随 Bridge 发布</td></tr>
+        <tr data-page-node-id="TxllUveQJkW9A1vVqTAqbJ"><td data-page-node-id="y8LzfS8JENI6hfa9P4mD3n"><!--pnid:7rK4ps4ST2bX5Z6fJq6TWC-->外部</td><td data-page-node-id="zZM69x14u3aeIuycgAdVyL"><!--pnid:9I9vhfHk9FSW7FrFzAaGc0-->AdapterHost.exe 独立进程</td><td data-page-node-id="9fI33szEQGjLzwZRF7vFal"><!--pnid:h3zDxZM9mP6SWSXtrUwZXr-->特定运行时、崩溃隔离、第三方提供（<b data-page-node-id="BAULYvlAkMGXGrys9yB3uo"><!--pnid:bZHNQZfKQVZpO13FME2qnb-->推荐</b><!--pnid:noalyyZErowqhLSV6c6AsL-->）</td></tr>
+      </table>
+      <p data-page-node-id="aagXokVTjBnAJ0nn97lQWm" style="font-size:13px; color:var(--muted)"><!--pnid:F43B2SX1l8rISdIm6gt9yW-->连接真实 Windows 软件一律建议外部适配器：崩溃不拖垮 Bridge，且可配置自动重启。</p>
+    </div>
+    <div data-page-node-id="WrcQerYXcZ5DXXJBBJ382b" class="card">
+      <h4 data-page-node-id="9LT3HqYSMKChzgO8pW81f9" style="margin-top:0"><!--pnid:eSRkvFtUHXcLtRiiYpDBZ2-->manifest 与 config 分工</h4>
+      <ul data-page-node-id="W3GnJqUQC6uPeu4KNVYvlE" class="clean">
+        <li data-page-node-id="raUSAQeaYWpovOIolqf5aw"><b data-page-node-id="4B2A0pHFqkF050hTt0vRjx"><!--pnid:ZXOjotelp00SrEgCZmt12G-->能力声明</b><!--pnid:BmpE0SEpxVBkul71JVkj4h-->在适配器的 <code data-page-node-id="dME6OY04ZI6GQ1DqxXeYju" data-pnid-children="Mdoc81AMiKu9oiLN9WY4T2">Manifest.Capabilities</code><!--pnid:tNAPb8iAa7R6827Tqbgqk4-->，由 <code data-page-node-id="DvhXr9G0VfBseuSTqaN9Ip" data-pnid-children="GLtWvFOmcOP0r1Nh8Unf3q">hello</code><!--pnid:tcNwcdNndFCWBSAArVWMrW--> 消息上报</li>
+        <li data-page-node-id="dJXO7J3rbldffnKgwC127P"><b data-page-node-id="3CxUQuQuvWlUm0aBqIXn3m"><!--pnid:frORGIddm2BOQyRoXz2x5n-->config 只注册进程</b><!--pnid:xGwurdKloshhjO7KZ8ZVlu-->：<code data-page-node-id="mtF33I05xR79o1OgxqnVl2" data-pnid-children="wQut97P0tjdP8aLjl8uSp3">id</code><!--pnid:mhSbTfLGnXDCZP1S2XSQ3a--> / <code data-page-node-id="NACWRi12yCSlSM2ElMtOH3" data-pnid-children="NSjnvS62XNnpzmOeAWMdwD">host_path</code><!--pnid:XcEID8Yq3cg6rk7ibgS3sm--> / <code data-page-node-id="spOqlZJgRJ7LuiRb1UTkZ4" data-pnid-children="qjsLp7wooymgFOLM72x4IG">adapter_path</code><!--pnid:8gKsQ6w9xjc6Nm7A5Q9Hh8--> / <code data-page-node-id="XvUEpyMfrsfBTm00sr3tVH" data-pnid-children="IUWFKPvIOlSsH9KhKevVjo">enabled</code><!--pnid:5mNwQ3KfigsY8RjCNXHTZy--> / <code data-page-node-id="syvYJBlLOzMIDnBJKQCsk6" data-pnid-children="DFLYU2IN8T3aGAramCu7l6">restart_on_crash</code><!--pnid:GiRavkUEjnXE7MnahJQszp--> / <code data-page-node-id="B55DhcVYq0wtlvmdBvrpnd" data-pnid-children="pBH5HZssWHfLiUFz0A3jlV">max_restarts</code></li>
+        <li data-page-node-id="efF2XAfufrvA5CFUuXOxVo"><!--pnid:K7NQ22JvYDC1Eo0rENvDJT-->一个 DLL 建议只放一个适配器类</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3 data-page-node-id="0LtZZ0FwZS9hcqN0q6OM3d"><!--pnid:qN89EFvud7avFW8KiAALWP-->IAdapter 实现模板</h3>
+  <div data-page-node-id="SsLLMebFtwIkeluCWw4ZrQ" class="code"><div data-page-node-id="WUcBwODRNJVlBwmEZL6C4h" class="bar"><span data-page-node-id="YrJd9IcymreT36JICK6Zgp"><!--pnid:KYUGprc0a6RWvpqNOXT0im-->NotepadAdapter.cs</span><button data-page-node-id="wTD4e02gd2eYNYQF2kMsJM" class="copy"><!--pnid:qkCLbn4m9sDbq0OZwADUVc-->复制</button></div><pre data-page-node-id="CNVYFYfNPCbu86fiBj1lPD"><code data-page-node-id="v0wlZQVGvUGbfI7SXZJU3d" data-pnid-children="Av3KpzLKVAdLfuKUvn7Fvv">using System.Text.Json;
+using DeepSeekHarness.Bridge.Contracts;
+
+public sealed class NotepadAdapter : IAdapter
+{
+    public AdapterManifest Manifest { get; } = new()
+    {
+        Id = "notepad-uia",
+        Name = "记事本 UIA 适配器",
+        Version = "1.0.0",
+        Kind = "external",
+        Capabilities =
+        [
+            new CapabilityDescriptor {
+                Name = "text.set", Risk = RiskLevel.Medium,
+                Description = "设置编辑器文本",
+                ParamsSchema = JsonSerializer.SerializeToElement(new {
+                    type = "object", required = new[] { "text" },
+                    properties = new { text = new { type = "string" } }
+                }, BridgeJson.Options)
+            },
+            new CapabilityDescriptor {
+                Name = "file.save", Risk = RiskLevel.High,
+                Description = "保存文件（需人工确认）"
+            }
+        ]
+    };
+
+    public async Task&lt;AdapterInvokeResult&gt; InvokeAsync(
+        AdapterInvocation invocation, CancellationToken ct)
+    {
+        return invocation.Capability.ToLowerInvariant() switch
+        {
+            "text.set" =&gt; await SetTextAsync(invocation, ct).ConfigureAwait(false),
+            "file.save" =&gt; await SaveAsync(invocation, ct).ConfigureAwait(false),
+            _ =&gt; AdapterInvokeResult.Fail(BridgeError.Create(
+                ErrorCode.UnknownCapability, $"未知能力：{invocation.Capability}"))
+        };
+    }
+
+    private static async Task&lt;AdapterInvokeResult&gt; SetTextAsync(
+        AdapterInvocation inv, CancellationToken ct)
+    {
+        await inv.EmitEventAsync(new BridgeEvent {
+            EventType = EventType.TaskProgress, TaskId = inv.TaskId,
+            Payload = JsonSerializer.SerializeToElement(
+                new { stage = "set-text", percent = 50 }, BridgeJson.Options)
+        }).ConfigureAwait(false);
+        ct.ThrowIfCancellationRequested();
+        return AdapterInvokeResult.Ok(JsonSerializer.SerializeToElement(
+            new { ok = true }, BridgeJson.Options));
+    }
+}</code></pre></div>
+
+  <div data-page-node-id="EEVZoXCOI424s8AafJSpLT" class="card">
+    <h4 data-page-node-id="dRiJIKLsP96GkFhDzPUhUh" style="margin-top:0"><!--pnid:5GM4uZbc9qLZ9I5sGnrPoG-->必须遵守的 6 条</h4>
+    <ul data-page-node-id="nVIrHKXN63eK57hIGFjRoA" class="clean">
+      <li data-page-node-id="7iqwJ0G6t1bO3MVWupuJSX"><b data-page-node-id="b0Q8VglxY1yaDby80hb0cG"><!--pnid:9ZLX1SBwrim4PoiDMPDPXf-->无参构造函数</b><!--pnid:UnDzUcOQNpT7ubliXTlXd6-->：AdapterHost 反射创建 <code data-page-node-id="aKGuuIDJNbtxaKU2T7mJbQ" data-pnid-children="PAwer4CS9OrXJkroes4HBd">IAdapter</code><!--pnid:fSWrE2G5J05OHMKcyErmdJ--> 实现。</li>
+      <li data-page-node-id="GebH2Efj5SRxRXzDr89H5B"><b data-page-node-id="zhDsMWsfmUwC6SZNTuZxFJ"><!--pnid:D0XaDEAGVpOzE4a1Gy5Ri3-->能力名命名空间化</b><!--pnid:9C86em28rmlySZ0hqc37Nr-->：<code data-page-node-id="5oDasYf2rvAIMC7RBvfRym" data-pnid-children="oYtZFmqNA06u2WtA6iTCh5">&lt;namespace&gt;.&lt;action&gt;</code><!--pnid:LZju6X4mm3Wr8yRri37iQT-->，如 <code data-page-node-id="eAKnC5SUnBuZk7pTaX78sJ" data-pnid-children="pQOQizNuSGaxjuBSpifQ7u">notepad.text.set</code><!--pnid:FkoRhcfc6vfUonBw9LhKOo-->。</li>
+      <li data-page-node-id="Lmg1fEoJDW3w71oA2VpYJ2"><b data-page-node-id="nXhFyzeXGv3V1ovSUd5AYQ"><!--pnid:9nBmOctHqTQRAIPdHsEmso-->声明 risk</b><!--pnid:2P2tV4QXemug1vi2Ixyezq-->：保存/删除/发送/付款标 <code data-page-node-id="0nEln3kCUmAKuNRRpyq5sq" data-pnid-children="0WmB3iMKptjkXUucZDsvQI">high</code><!--pnid:SKcFLhmtWnxDjumqMThWtG--> 或 <code data-page-node-id="d3hww78DrmVon2tFrMZ8BY" data-pnid-children="ZPkI3WNi9V2KX44rkMES8b">critical</code><!--pnid:y0Vg45aDumG92BaXFhYStb-->。</li>
+      <li data-page-node-id="tRl368I7yMLAHLPKnqBqpM"><b data-page-node-id="bhuL91N1DVn5IOoGrjkbEB"><!--pnid:ddZrplhoJvS3YTODmaCc15-->结构化失败</b><!--pnid:T74OFV0nrSsMD9V45qy9VS-->：用 <code data-page-node-id="qTBRDEKC4D5YZh2pHmVAqz" data-pnid-children="n4frElDIK9NTL73wAvBAiC">AdapterInvokeResult.Fail(BridgeError.Create(...))</code><!--pnid:pJYvxpPYaeCqfHZiVvHmqE-->，不要直接抛异常。</li>
+      <li data-page-node-id="Ck23zwIlVW98PCxkMao3db"><b data-page-node-id="6AgSX4dbAZTAnkXryQcMyt"><!--pnid:5S7rSQiRBLybD0cGzDLLWh-->事件单路</b><!--pnid:1TcQB5IkZdNihRpR0KxlTC-->：只走 <code data-page-node-id="HovdV0GEKmLVwMYwauXX85" data-pnid-children="qzUo3DoSpI1q8ezmleMNZK">EmitEventAsync</code><!--pnid:O63NoVGMSM3vcTS6R1UJ49-->，不要同时在 <code data-page-node-id="SlOixQ9VoAX80IIhhnOufm" data-pnid-children="tY0fDFZb1znjfWW0R743m6">Ok(data, events)</code><!--pnid:DdtDGoSPmRvO62jXBJCksD--> 携带。</li>
+      <li data-page-node-id="6wmWeTmfGQPv5NAye9pRbc"><b data-page-node-id="8CJymnY1yOAvQus8JVfaOR"><!--pnid:ZdT1Vq6bW3RDeLXkgQHxra-->序列化统一</b><!--pnid:Cp4k31MPEfUHbCHIx5FPTU-->：用 <code data-page-node-id="FmK8X5XCjYG10Xje5g49ep" data-pnid-children="uVLEUqJhyg8BUotxX27pmf">BridgeJson.Options</code><!--pnid:pnCRZTcJxD8AbsPA79EFBu-->（snake_case），否则字段对不上协议。</li>
+    </ul>
+  </div>
+
+  <h3 data-page-node-id="eJkPzLWxjI7fVkuq1tg0h8"><!--pnid:xNMnMRnTcdq4moLL3t9pWI-->AdapterHost 机制</h3>
+  <p data-page-node-id="FGjNybyXW2SpyeMn67ioNd" style="color:var(--muted); font-size:13.5px"><code data-page-node-id="dqOlA8hDDMCJIbXRmES8pS" data-pnid-children="H71gnqaXyKgy19EDai1oTN">AdapterHost.exe --adapter &lt;DLL绝对路径&gt;</code><!--pnid:59Tt1yj9pjLsP4ivIlAtLl-->：反射加载 DLL → 找第一个带无参构造的 <code data-page-node-id="usFlwQk0WtwseB40GFfx2F" data-pnid-children="WceMRCHLrkhOUhF7gNzpEp">IAdapter</code><!--pnid:E6mSPFri7lSBrgmDWbn8BE--> → <code data-page-node-id="9ozKSHUPfk7thbgNxSvUp9" data-pnid-children="F4zLX7cAWsDE9wON5JG5sA">StartAsync</code><!--pnid:TQyqa0TSEwqaR47lmegjQy--> → 通过 <b data-page-node-id="jERAChc6zczYeBQtsNgDLu"><!--pnid:BHruwiGYOKBktaYK0mlP3x-->stdin/stdout 逐行 JSON</b><!--pnid:H3xPhC6CaLdNY7znBpe81r--> 与 Bridge 通信 → 先发 <code data-page-node-id="JUGr4NX7dGHgc0ZHbIKAk5" data-pnid-children="cXJ93C0nGGS38VWFsnM33Z">hello</code><!--pnid:gSkLclQCeVHTJLNiZcwuCT-->（含 manifest）→ 循环处理 <code data-page-node-id="E7wAGOwQ8qnMgK9mEQdJRB" data-pnid-children="FWsedLoGES2BWOVtMi8tLX">invoke</code><!--pnid:2HsSGYTxjtMVtwUz0ZeBA9-->/<code data-page-node-id="GAAlZFVjEQG7LunSfaXfp4" data-pnid-children="1EaK7zj4UkzpjlJWobiHlM">cancel</code><!--pnid:7ufBHAmerwsxE1cAhWEF9Z-->/<code data-page-node-id="GV0orPsZC0tqJkpenfV3BL" data-pnid-children="fYXe3gRzfVBUaBBc8TNhLJ">ping</code><!--pnid:cdiWLG01n278ebRHEB79yK-->/<code data-page-node-id="lNEFV5cMXKlnJVhNcvU1yD" data-pnid-children="bchE3u8XLKSSQOYfIN0yrN">shutdown</code><!--pnid:u107iWjipNlwKqD9DYox3E-->。每个 invoke 起后台任务，<code data-page-node-id="K88NFmygxIq2uah1nwXiXj" data-pnid-children="QvpyN7WlC6duvBlvDmhqBs">cancel</code><!--pnid:x3cPCPY6j01yRHnfFdWVO2--> 按 <code data-page-node-id="PY9qz8RkQrZaE0gboI9cNE" data-pnid-children="LDa5t5fSKyQl0jj55zcPgG">request_id</code><!--pnid:VsVsUYZ4NSTuum3ujaar9r--> 取消；<code data-page-node-id="LLnsMVYGgJSHABAtjdmH4Q" data-pnid-children="0JwAmvVhckA9mH6LtsOTR4">EmitEventAsync</code><!--pnid:U65WQF5Cdx6OicxsYhRq4S--> 的事件写成 <code data-page-node-id="sxnadlcDJQtgYiYEcExJLN" data-pnid-children="dPLfivB8r5pp4XOHzqL5zY">event</code><!--pnid:RXEcawwg9Bdad7tWjCUwvb--> 消息转发给插件。</p>
+</section>
+
+<!--pnid:D5kMkgj7BD2ueIAuwtZX22--><!-- 11 验证 -->
+<section data-page-node-id="9oWx6v1HnqKEx2cFY9OAJM" id="verify">
+  <h2 data-page-node-id="yeo678GaUVhNbM2AJSEZYh" class="sec"><span data-page-node-id="DmttJx3FpyhtenQPAjQiWw" class="n"><!--pnid:D56NP5Dlh4NzR77omgL7PV-->11</span><!--pnid:eeQoIiUjouoVebk3d8uZhp-->验证体系与结果</h2>
+  <p data-page-node-id="pmiXXHzHMh83eLojadI8p7" class="secdesc"><!--pnid:rynpOTItxNRX6O8CN5o9E4-->三种验证模式 + JSON Schema 校验，均可常驻 CI / 发版前运行。任何协议改动导致 C# 契约与 JSON 契约不一致、或外部事件转发回归，都会被立即捕获。</p>
+  <div data-page-node-id="2RSSZOyKp7WINK5FCHhWnI" class="grid g3">
+    <div data-page-node-id="tykz49osIaZt1m51tI6ecj" class="card"><h4 data-page-node-id="pchFbHA9Cv7atoejyfZMfd" style="margin-top:0; color:var(--ok)"><!--pnid:rZFePqkhMeZqOLrrqOqw7o-->--selftest · 10/10</h4><p data-page-node-id="qJqLQhofj8j6HGn06DpO16" style="font-size:12.5px; color:var(--muted)"><!--pnid:8CWfWvgyrNR1IoboYoklKH-->ping/pong · 适配器注册表 · 内置适配器 · 独立进程适配器 · 异步事件 · 高风险确认 · 任务取消 · 任务超时 · 幂等控制 · 状态查询</p></div>
+    <div data-page-node-id="pYuR9b8bRm9U87OHwxGkXQ" class="card"><h4 data-page-node-id="rASZJgSMsufEjpVozY7aWY" style="margin-top:0; color:var(--ok)"><!--pnid:PdlBxFKMqMymf0gn7UiZWf-->--verify · 20/20</h4><p data-page-node-id="hw4IEpJvZkkuLaeL6bpKLy" style="font-size:12.5px; color:var(--muted)"><!--pnid:nFnuoLbR9OAaa4tbMBZX2X-->错误码一致性 · 版本协商 · 契约校验 · 鉴权失败 · 版本不兼容 · 未知消息/适配器/能力 · 外部事件转发 · 拒绝确认 · 幂等缓存观测 · shutdown</p></div>
+    <div data-page-node-id="WQeLhdOP0P4B40ImPMuf2v" class="card"><h4 data-page-node-id="Q3fvlxIRIdFHwyexTenabk" style="margin-top:0; color:var(--ok)"><!--pnid:uE32B3VstnQP3GEi9rw8St-->--stress · 8/8</h4><p data-page-node-id="9Ih9XoaOENmCAtL5QF45GV" style="font-size:12.5px; color:var(--muted)"><!--pnid:fKg365X3ZSbUh6pBtNOEEi-->幂等并发唯一性 · 60 并发无串扰 · 会话锁无泄漏 · 结构化错误 · 取消不存在任务 · 畸形输入容错 · 服务存活</p></div>
+  </div>
+  <div data-page-node-id="ZATI7VlnjBjjZlGJNp6nwB" class="card">
+    <h4 data-page-node-id="KEPMiY5vUFWc0rKK64CkFn" style="margin-top:0"><!--pnid:n04YQgda542AKNsAVhFHzN-->最终全量验证（连续三轮稳定通过）</h4>
+    <table data-page-node-id="BOjfYkUDwSUGYhHMtmBPq8">
+      <tr data-page-node-id="0I892iO5XYMJQHG4BxKgx3"><th data-page-node-id="Enk6lIhLwCW4oss78o5kkp"><!--pnid:19XmnPuFNOhW9I9FANxzPw-->验证项</th><th data-page-node-id="peB3VpR2cz8Dm6HdkZQEAW"><!--pnid:46ZRDBqECajbrrTiZEchdr-->结果</th></tr>
+      <tr data-page-node-id="N5vgQ4s9xk8v5NcyzJVRuK"><td data-page-node-id="F9ed9obAseZ7jLDWwosdfU"><code data-page-node-id="3LyLMblhDMIC85rVLMrbmO" data-pnid-children="EApzkJm0ACk4y06qcIj2j4">dotnet build</code></td><td data-page-node-id="0d8secPqItNArvSVdC6dmL"><span data-page-node-id="5l3lwwC8mQTMIUVm0HjcQX" class="tag t-ok"><!--pnid:wYo8s1CXPeoSBbqBzASPxG-->0 Warning / 0 Error</span></td></tr>
+      <tr data-page-node-id="8ZkOseVSM67xNhT65eE7sP"><td data-page-node-id="vNP2pxKWEjMUtixuhye6lj"><code data-page-node-id="XNtDpuYt1MxmXpNon9T7Ok" data-pnid-children="1EqrSpp6seNhfQVUFWe7in">--selftest</code><!--pnid:EzHVi0EzhMYzrPaMfLtuMZ--> 业务自检</td><td data-page-node-id="D62G5CNKRat8iQiyuLPaIy"><span data-page-node-id="jiHsr2T3HVjc5jCgoAjchq" class="tag t-ok"><!--pnid:GSjiYkynwsSBGpzIsLpfun-->PASS（10/10）</span></td></tr>
+      <tr data-page-node-id="CgJxtspR679vRjuTTWZXvG"><td data-page-node-id="LkV84wJqXiKwVlMrvuLn2K"><code data-page-node-id="Tm5hWI2CoYPiSHTAR9W4Fh" data-pnid-children="bADMlPZIbm0We2zA5ZeyhE">--verify</code><!--pnid:UepjbM1ZG6CVufSYg45bMg--> 契约验证</td><td data-page-node-id="vxUriOCA9BYbEjvxn4O2N2"><span data-page-node-id="6mlpoic2qTZl7yNkldeA8j" class="tag t-ok"><!--pnid:th3aHJn5pXN1HEIrEMs6dF-->20/20</span></td></tr>
+      <tr data-page-node-id="bp9ShYum7mouMu3zdcYdpo"><td data-page-node-id="crLNTMlSUDowOZUtHEvD61"><code data-page-node-id="TMe2hs64QRY3nWjG8fTiaw" data-pnid-children="qoTFxr7Vat04ck0Ya3um8O">--stress</code><!--pnid:Ao6Vd70zzDNj4u7OGP7BkV--> 并发压力</td><td data-page-node-id="dbVeTFrKPtg2JtfpraOuQB"><span data-page-node-id="yucWU7WNofeRnLYAW0lZhJ" class="tag t-ok"><!--pnid:HkXqboFXvjgqKRzaDqW0Fo-->8/8</span></td></tr>
+      <tr data-page-node-id="kdZVPXAv9sFmJIx93vYf3d"><td data-page-node-id="ciK4o6lnw1yM5vbianOTIb"><!--pnid:gy5OickpZwOQ54g5WzK5rp-->JSON Schema 样例校验</td><td data-page-node-id="exNcvXoQXHpwcWTzytHKFy"><span data-page-node-id="Cvdxmxmi73tZcBwqerXfdU" class="tag t-ok"><!--pnid:tcdxIvbbCkjJZDhxZWSezQ-->13/13</span></td></tr>
+      <tr data-page-node-id="aFFNQwMJN0BeGxkLkskfh5"><td data-page-node-id="avXxw0lEiMqkVHMTe26ngK"><!--pnid:mCCMSNeGoz2Ln5z9J9XrGu-->CLI 端到端联调</td><td data-page-node-id="xLakHzurDBCznC0oL6Nrzg"><span data-page-node-id="nrGe8rvJRSwv0VXOgHb9X2" class="tag t-ok"><!--pnid:pXF2pb06LPgAJzfguu4Fco-->invoke / status 成功</span></td></tr>
+    </table>
+  </div>
+</section>
+
+<!--pnid:pRDVt6VJbLyAUuhDz0EwS5--><!-- 12 修复 -->
+<section data-page-node-id="m5jf2NFyKuR8JK25zYfz0s" id="fixes">
+  <h2 data-page-node-id="VO3kPHoCnsrnpkMFBCU2IS" class="sec"><span data-page-node-id="8xdrLFk2xt8b41NKSNz2wa" class="n"><!--pnid:i5Auc7X5LKy0SUzODMYWyq-->12</span><!--pnid:h2KLPHLI3km2u5bdLaRbYL-->调试发现并修复的缺陷</h2>
+  <p data-page-node-id="FdVorUhVkcqhFQG6VWoYYo" class="secdesc"><!--pnid:nuMzb8P5icPMTVpuzLdcky-->通过多轮自检 + 新增的契约验证器 / 并发压力探针，定位并修复了以下真实缺陷——其中并发缺陷是「已知用例全绿」之外的压力探针才发现。</p>
+  <table data-page-node-id="18EWNgZBNcGSGtgoXbmpfc">
+    <tr data-page-node-id="giXpRXeV10hSb4fCPtTBXD"><th data-page-node-id="7pQUsMWsXBCEFrgdtzqqrT"><!--pnid:94SaROUF3gWhdQLHFxF0dA-->缺陷</th><th data-page-node-id="VAcxBwsxE8WSMAzlY07VxJ"><!--pnid:N7ArJhBqQwnZdj5JJ3vNuH-->复现证据</th><th data-page-node-id="jz1ZL2Spwl5bi74lHaS0FQ"><!--pnid:sNzEvLaTODQzyVjVapWXEJ-->根因</th><th data-page-node-id="TQmd08bIsADv722eDvQLpn"><!--pnid:hwnw2R61icR0GoKBZljou9-->修复</th></tr>
+    <tr data-page-node-id="pJHYYj9MNhtzQDIblkTEjU"><td data-page-node-id="HeNEUPyJDHFUhyfDmHEkvz"><b data-page-node-id="5UgwpKo4s36lcMfq90AM0x"><!--pnid:QPPcOb62ipfoxRnZF7EYvU-->外部适配器事件丢失</b></td><td data-page-node-id="Q0e7s4AyBtEKMpyNCe3v5s"><!--pnid:2mpD1a82sBqTh2OSpzrboM-->插件收不到进度事件</td><td data-page-node-id="tGopvNPKZN3liZBWTkAyD0"><code data-page-node-id="990b287R9IaRfKUXoQK9cf" data-pnid-children="ObrOUQLlWFhlsZK8oplJ1p">ReadLoopAsync</code><!--pnid:EVOl7IGZmcihjgrrrn24Q1--> 未处理 <code data-page-node-id="1ylLwUaKtm1SDYypg6PphT" data-pnid-children="L1gYR8SDgzeOZdr6OFV6u2">event</code><!--pnid:Ef8WvnAMYO0LdPZ98O8rCu--> 消息</td><td data-page-node-id="I2Sp1s486q7po0eSnXzY4l"><!--pnid:nXAUvl5lViLRGBZHv0z07A-->读取循环中转发到 EventBus</td></tr>
+    <tr data-page-node-id="XWchsbwJKAZ5yYV2OcbZ0M"><td data-page-node-id="NIRThVrcq7PsGW2ySLFEO8"><b data-page-node-id="mTksUBjrlzprr2uBpKOjer"><!--pnid:LxrnAgQnJsR5lPjRJ6unTP-->外部事件双重转发</b></td><td data-page-node-id="I1xmUUngVkJolqeSJuPbAV"><!--pnid:IgtZcr8tPo2kqTbwin6Fau-->同一事件推两次</td><td data-page-node-id="L136wVEznXeKqO9YZjuDgt"><!--pnid:f65EcIZc2LGyiNIozZSKEj-->结果里再携带 Events 被 Router 二次发布</td><td data-page-node-id="P4Oe1ZqmaqedRsiXvTwmbw"><!--pnid:tswiXUrO9jEhwSdnnpaG5k-->事件统一单路 <code data-page-node-id="jle24iiE41qf1x6plSjKqD" data-pnid-children="Un74pOtb2qw2dRkYEUtlPk">EmitEventAsync</code></td></tr>
+    <tr data-page-node-id="q6QUqJsJ7JY9iTlkJ6yFFy"><td data-page-node-id="DQ39fO45mZOH0SY7Cmji1o"><b data-page-node-id="5BiSEcwhf6MvkWeSbSCNwI"><!--pnid:VNnNEtQniMBarxUpnRNK0Z-->版本错误码被遮蔽</b></td><td data-page-node-id="VrRTgPuMLyKYygOyvzsc0T"><!--pnid:0uHeICKV7hQ9FzRDIzOSGq-->返回 BAD_REQUEST 而非 INCOMPATIBLE_PROTOCOL</td><td data-page-node-id="LTJItw4YRP3w1Aha55LbLX"><!--pnid:ylwl4Om41dtbV4yxxTZkKM-->通用契约校验先于版本协商</td><td data-page-node-id="9oqAy23ruc39YiVE7wNoBr"><!--pnid:xX32LzOWfXd3JbHo7j28aG-->版本协商前置，优先专用错误码</td></tr>
+    <tr data-page-node-id="MJPXB30FlrVDkpPRcJQoyd"><td data-page-node-id="jOWBbO6NPl0vvFsMiJY0O5"><b data-page-node-id="bChN4KCvSFGhmm9J44jWOZ"><!--pnid:AgWvdCFIGv2ODx0NK7Q305-->幂等缓存无上限</b></td><td data-page-node-id="Ytd4OGw3dEiuTB5G8KhtfZ"><!--pnid:NtGNLxP5Ati5G925XU2zkR-->长期运行内存泄漏</td><td data-page-node-id="wll2uW532k4e1My083q90G"><!--pnid:7Cqnv32giyBaq30MgUHI6a-->无 TTL / 容量上限</td><td data-page-node-id="PRIAv3Gct7IssdsDkUdPCu"><!--pnid:fiMg1NVw2In6t8bQdYYQDC-->TTL 1h + 上限 1000 + 最旧淘汰</td></tr>
+    <tr data-page-node-id="mWrEJE26dWevtxxUQokA4y"><td data-page-node-id="fH0huPOKZvy2lDLDOPhtW9"><b data-page-node-id="RYy60n73oXX3DIjxiOqkys"><!--pnid:hDzPqgDrM5Pk4Caj51GcFs-->幂等并发竞态（严重）</b></td><td data-page-node-id="v6ONX6TArSOd4JzLE84yYG"><!--pnid:YPifRUovov1DfOeNgLX3fg-->12 个相同键返回 12 个不同 task_id</td><td data-page-node-id="n5gCyH3llSdF7R6Gv3RcKY"><!--pnid:vbt9D99KzSNtsxUHj4ffYN-->检查与写入非原子，并发全部 miss</td><td data-page-node-id="THoykrI4frkvMMXWcGb1eH"><b data-page-node-id="K8XbpONoAmAwd07J5J6ZUf"><!--pnid:coebo2wart8iCe5aS1xQB6-->single-flight</b><!--pnid:MCXvx8oDI4VUSreTgcEKTW-->：<code data-page-node-id="QA0aYKFVltEzJa11GQm9vp" data-pnid-children="mmkJvCGwDKux67UzCH4AJQ">Lazy&lt;Task&gt;</code><!--pnid:CZqO0vl1AkG8tnRijxsWDS--> + <code data-page-node-id="sFt3eHtmlIhCOZ5YyMZSO6" data-pnid-children="xoksi24rIeWE1yE8fOnJQU">GetOrAdd</code><!--pnid:ygmoOVT3forWxCAKlg63iG--> 共享执行</td></tr>
+    <tr data-page-node-id="Gw7Ybng915ocEKvNbEIewY"><td data-page-node-id="ceEnewzM6tnLVo2W32UIlb"><b data-page-node-id="XZ5AY5XFAbGkYOd7bUySyT"><!--pnid:9bPYc0XFFxZMWrnnJ5MyHf-->会话执行锁泄漏</b></td><td data-page-node-id="pPRUXHCqVCVOnQHaSNZm6M"><!--pnid:WyLKoKFeyGhdNQq0hXqxqo-->40 个 window 后锁从 1 涨到 41</td><td data-page-node-id="BhbSROTSMHbrwo2xGuumOL"><code data-page-node-id="vMTDfAs28WL845FS2KCFKN" data-pnid-children="SjueNdJhw8DYl5OABJwDbE">GetOrAdd</code><!--pnid:pK6OGM1oOQWT7cn6qVLbYU--> 创建后从不移除</td><td data-page-node-id="sKtjoa6Agcl335OKQXpWOj"><!--pnid:LzZfvLELRlYsijWo7qtU5o-->引用计数，最后一个持有者释放后移出字典</td></tr>
+  </table>
+  <div data-page-node-id="L9HfvlC62aAK2AEwBLsKLv" class="note"><!--pnid:DT0niOcaCCyVwI19DLOhyE-->另外补齐：<code data-page-node-id="EpOSf8AH7feFlPyPbvHPJq" data-pnid-children="OYK5hvmIkegPEaNELdceM1">shutdown</code><!--pnid:9zdJYGmcx02M0moFRESHdU--> 消息处理（默认禁用）、审计日志统一 snake_case、<code data-page-node-id="unaCLypy5iGzpNpgYn68tu" data-pnid-children="axTUXlDiocEqTy17eMRR9l">BridgeJson</code><!--pnid:RjNkTHMtC9ijM2zDCROsYf--> 全局 snake_case 命名策略、<code data-page-node-id="dZrJC6Sk3N8Jd11a3GczGA" data-pnid-children="ZDHQUaYzGhi5vOPi1RlVgN">status</code><!--pnid:WDZMNxwPdaj0EEwreVg5Sk--> 暴露 <code data-page-node-id="ajpe65y1FwR0aJW1mXGjpS" data-pnid-children="PBptoOhjtLOOVzPoycnf6s">idempotency_entries</code><!--pnid:0WXOnCm9uT9C7zkKCEFAAq--> 与 <code data-page-node-id="rfZFCPUfGFU7OMl8ylofAV" data-pnid-children="TQbcx30hQk7iJD0Q5mYO2o">execution_locks</code><!--pnid:hwnvPOu7l7oXCpCdlLjLEo-->。</div>
+</section>
+
+<!--pnid:CMJH7XlQwWV5jMcDQdMjqj--><!-- 13 部署 -->
+<section data-page-node-id="TUFdNK0XwTG8P6taFqwRwd" id="deploy">
+  <h2 data-page-node-id="FnT3sb4UC4uooBQzayM85u" class="sec"><span data-page-node-id="6PPRR4f7nw2fhoZXAKwuAY" class="n"><!--pnid:nfP7XNns3IzQERR18yV4tj-->13</span><!--pnid:DyoLnzQua9tiHoFHrSVOPf-->部署、权限与排障</h2>
+  <div data-page-node-id="pG4BKxk0NJnfRyhgQ0Aivg" class="grid g2">
+    <div data-page-node-id="MmKcTSjIuEDNm234M2t1Gj" class="card">
+      <h4 data-page-node-id="sm1c3VoZZlagY2uLbkf4wF" style="margin-top:0"><!--pnid:8GELiR6sMkBIkhTTtV0F3t-->本机单用户（推荐）</h4>
+      <ul data-page-node-id="sAKZQiBFbmD3fYPgt6NXNy" class="clean">
+        <li data-page-node-id="d82Ona3dif5p79TLQjZ18e"><!--pnid:xU50HeQXldZFHJ6lXDPM3K-->Bridge 必须是<b data-page-node-id="s4UrDrV3rQkvQ4zRrjscDv"><!--pnid:ovHmD7e4uaJRtZrZyG7hR7-->当前用户桌面会话常驻程序</b><!--pnid:nSqj2avGqXSEluDqxoidly-->，不要做成 Windows 服务（Session 0 无法操作桌面）</li>
+        <li data-page-node-id="30NicdPCuuTytib2vszFhN"><!--pnid:Al9e4iXk2abtF5q0ljmIrx-->Named Pipe 只允许当前 Windows 用户访问（已设置 Pipe ACL）</li>
+        <li data-page-node-id="euVkj4YHGHXPEzy3FkDu1F"><!--pnid:WbMEX6H84scjkp39yYr4a6-->首次启动生成 auth_token 写入状态文件，确认仅当前用户可读写</li>
+        <li data-page-node-id="AZQXODL0vcF8guSWqzj8PB"><!--pnid:bppBAHdBIruJYnWHIDnzda-->插件与 Bridge 本机通信，无需开放入站端口</li>
+      </ul>
+    </div>
+    <div data-page-node-id="aqVvTBh1U0WfAzyt94RzUN" class="card">
+      <h4 data-page-node-id="YjTlNRBeuow06rOz0wuSdh" style="margin-top:0"><!--pnid:9KgfTypQrpkkcpri7mXlu9-->完整性级别（UIPI）</h4>
+      <ul data-page-node-id="QaluGbePzExUmvCw1UQojh" class="clean">
+        <li data-page-node-id="RDNExNdBFgSGCDdDamuGuQ"><!--pnid:AgvEquXgWHambaKdY7oU1d-->目标软件以管理员运行时，普通 Bridge 无法向它发送输入</li>
+        <li data-page-node-id="ETxKVvlYh2h3EIRJSlAvTC"><!--pnid:MpCFTcHzFuio9DT5eNAvUM-->让 Bridge 与目标软件保持<b data-page-node-id="ob0AKgVjlKYhMMTkipCm0Z"><!--pnid:0W3dut4ZSW2vnCHbhBwMgu-->相同完整性级别</b></li>
+        <li data-page-node-id="ndL8hAe7y8pBF1sq2QckZ2"><!--pnid:U3swaPxhIwS4fV0UvyI8wk-->需要管理员时单独启动提升权限的 Bridge 实例（不同 pipe 名）</li>
+        <li data-page-node-id="W0EzIWc4RJLbM82jUdxgmc"><!--pnid:19rfJtlJDXCVCHj098Asfa-->多适配器隔离：每个外部适配器一个 AdapterHost 进程</li>
+      </ul>
+    </div>
+  </div>
+  <h3 data-page-node-id="2bx7dg4jsWWNiN1IRmMq7N"><!--pnid:m06FRpYz4OuMKho3FndOt4-->常见编译 / 运行问题</h3>
+  <table data-page-node-id="Nr0oSrjVBnAUhiVDJByINm">
+    <tr data-page-node-id="9bgxYw0PUlNZsI2B2C1T3M"><th data-page-node-id="4NqfBqigqlCy7657YodNbr"><!--pnid:JDMQngyq5ZZd0giNJPoSRg-->现象</th><th data-page-node-id="tQ81nu9GgagQEebO94n4DD"><!--pnid:adLs2dLmIl3LjAc9JUG77m-->原因</th><th data-page-node-id="s4dorVTMnz8k3zmQ8GmHxh"><!--pnid:7WGaClWm9FiIMAcGffv8EG-->处理</th></tr>
+    <tr data-page-node-id="3GKCIslNX8T4SJFi4rXTrS"><td data-page-node-id="Q7Y9IRS98o5oCpMRF5tF0e"><code data-page-node-id="zCO1mvpELUC0ChZ0LLJTFq" data-pnid-children="dLfperk9hAAzBnGsNAZZPb">SDK version not found</code></td><td data-page-node-id="mBcUydhDOb715SwrDr9822"><!--pnid:OS9VKoKABeVmFrpdpCtlaE-->global.json 锁定 8.0.428</td><td data-page-node-id="XQIdkT2vwFNx8vTFDrlL3Y"><!--pnid:DUNdj8Gm08sdI9nMGGCEpy-->安装 8.0 SDK 或调整 global.json</td></tr>
+    <tr data-page-node-id="dUPhj4jOY2LtLaiVPA5BGa"><td data-page-node-id="nAbVB9cMp3luarQTPGRDIB"><!--pnid:hMDEvWYwIomDisqE4Cylz6-->NU1301 无法访问 nuget.org</td><td data-page-node-id="MiQaFQUTCg76FnwYHF4bbH"><!--pnid:tCEyAAeg7gmBsJVUvdoFxs-->网络/代理</td><td data-page-node-id="XfKMkMU02fCEc7bcZoqaJB"><!--pnid:FNkECekr9lewpLFSoeySIb-->配置代理或内网 NuGet 源</td></tr>
+    <tr data-page-node-id="jgS1V4AZfJafMOYQtz0XG6"><td data-page-node-id="iqJN2UrNkia51J6Lvlb9dR"><code data-page-node-id="tW0igpYhscmvWCh7z7xnSC" data-pnid-children="JRvtYtApesD1coISidRyE8">adapter.unhealthy</code></td><td data-page-node-id="h8UlBnZ8a6A6WwvxaEa0yX"><!--pnid:9TwnSwFzXMXkto6O1ga1VV-->路径指向不存在的 DLL</td><td data-page-node-id="vkl5Oaji4lQTfPUID3cw33"><!--pnid:Lhor294qRZFX4vluGTWXwa-->改为发布目录绝对路径</td></tr>
+    <tr data-page-node-id="z7agSIuBYOMgZfGZp5No59"><td data-page-node-id="6T4k8sDlO2kOIQ4IyYUiYR"><!--pnid:mGBVhZ9RbcuWY2vCKD20n9-->找不到 IAdapter 实现</td><td data-page-node-id="M8DnPl1kPsLjoXlyG7xyRL"><!--pnid:3j8rI1GkcIcsNYb1CJ52qx-->无无参构造 / 未引用 Contracts</td><td data-page-node-id="vncwjXYEpuCIyQzBjWsynL"><!--pnid:JtHPnKF48ZWfP7ikVbMdRM-->补无参构造并引用 Contracts</td></tr>
+    <tr data-page-node-id="tAFgHoCkzz76DEAfmB8lH5"><td data-page-node-id="ZwXiLG3DAPBu3tTDzAx3nB"><code data-page-node-id="rjv5DnMxr3hGvG0rsTzgds" data-pnid-children="LNFnOMDKTwnYZuQZdKuVIX">UNAUTHORIZED</code></td><td data-page-node-id="Xxlck2dULU7gxtR0dcKTtL"><!--pnid:pLAxhPqi64J92157iyJvnC-->token 不匹配</td><td data-page-node-id="bMpJcXQrzPGo7AjlugbDqC"><!--pnid:5NymeaEIGm0ce7TsoKsjdS-->从状态文件读最新 auth_token</td></tr>
+    <tr data-page-node-id="aApCiaiJhLwWfVgph7W701"><td data-page-node-id="emVWn5sAIkbl63GX1nFlOq"><code data-page-node-id="QtIPd17ippF3LAcCUOPZyf" data-pnid-children="CTYbZ80gPnbjRtCvPNXQKc">INCOMPATIBLE_PROTOCOL</code></td><td data-page-node-id="IULXIKg8xHxxp2RLoUeJYQ"><!--pnid:CQlcaCcaxPKoSzeRa1gwEc-->客户端 protocol 主版本不符</td><td data-page-node-id="jzYDw9VkBaDNlGKUbtssxy"><!--pnid:t0JojIaHY89Gx088mSTkpo-->客户端填 <code data-page-node-id="NtT7XbVZiXCUf4w4aSQyFr" data-pnid-children="R77R2oo3WpxdHQwAozuFNM">1.0</code></td></tr>
+    <tr data-page-node-id="pyG5LTqIY50csIzoM8FknN"><td data-page-node-id="SWAsr5RH8Fj8dAVGrjfd7O"><!--pnid:5KDCYwOdD14yZsxglGdTP9-->UIA 操作无效</td><td data-page-node-id="7ByWromqQsSfRG3jpwop4J"><!--pnid:GVsIPx1ebII6inD2K92fhL-->完整性级别不同（UIPI）</td><td data-page-node-id="bgRY8qeYdzd4pvRz5py6VA"><!--pnid:MxRK1ccOFDhoNFVXq6xdd7-->Bridge 与目标软件同权限</td></tr>
+  </table>
+</section>
+
+<!--pnid:22LAYGBv6Bj79oN0UPddKI--><!-- 14 FAQ -->
+<section data-page-node-id="ot5GgaL6lTmdPUpaGbf0e4" id="faq">
+  <h2 data-page-node-id="IWDdUVlhD4PLQNYpppUcF8" class="sec"><span data-page-node-id="fUuUnQUscpvpBo2j8Oo7NW" class="n"><!--pnid:TYhoQsIfkEf3OFqqIPtQ6z-->14</span><!--pnid:8qKr9Holp27Cgzc6vwoAnC-->FAQ</h2>
+  <div data-page-node-id="ds3onFHHQxePExty627F2Z" class="card">
+    <h4 data-page-node-id="Yhb21tpUbLKYiPL71rt7H8" style="margin-top:0"><!--pnid:odgkzsTzze86F5QFmeJIDX-->Q：新增一个软件需要改哪些地方？</h4>
+    <p data-page-node-id="MduURc1vatFN28DrMvNsbv" style="font-size:13.5px; color:var(--muted)"><!--pnid:QToGJbora6BOyXaipPCtXs-->只需新增一个 L3 适配器 DLL 并在 <code data-page-node-id="E5H89ODuigPd2Mp5y9iioF" data-pnid-children="yPfJyeemnjXgtTGZ1SBQke">config/bridge.json</code><!--pnid:Ia8a5sFCfM21ztCRzauhrj--> 注册，<b data-page-node-id="WCGwpsLiLkPUoq4TXIp7GW"><!--pnid:PghWFidy6o6YDOmyTFfu13-->不改 Bridge 核心，也不改 L1 插件</b><!--pnid:cWcrYSltH5McwuGXgVFvTz-->。</p>
+    <h4 data-page-node-id="b1T6OfWdRVWh1cSnOHkCpU"><!--pnid:kbxCekKGSVZEoOBMMuWL1d-->Q：幂等 single-flight 为什么用 CancellationToken.None？</h4>
+    <p data-page-node-id="G9dEwzRCbVbNngmYjh6uy0" style="font-size:13.5px; color:var(--muted)"><!--pnid:jL2fhwlYz06obBoD61lCkh-->为保证「只执行一次」：某个调用方取消不应中断共享任务。执行由超时控制；调用方只 <code data-page-node-id="YfpyjnRU8ZJJR1HCJcLptj" data-pnid-children="4OyjaMhzCRgpUm4xBC2Z3J">WaitAsync(自己的 token)</code><!--pnid:ILmuzxzcYHhfH26H0FvDuw-->。</p>
+    <h4 data-page-node-id="fCDVMD9qqamJLPm6ZqsfAA"><!--pnid:nOO5VbSvIy0zVgewWLA1oc-->Q：幂等缓存会无限增长吗？</h4>
+    <p data-page-node-id="zEnd43XPW59Uwf607mXRhr" style="font-size:13.5px; color:var(--muted)"><!--pnid:KcK2lEUJzru4R4YT3OG6Mt-->不会。TTL 1 小时、上限 1000 条，超出按最旧淘汰；<code data-page-node-id="hrw7LvHnJ5JHGg108ZwYvY" data-pnid-children="WUrM5UgliHRZ625XoHnXzd">status</code><!--pnid:mfANdFnDkfOp3aTl95Iifk--> 的 <code data-page-node-id="2BBm8VVCqxznabTezVkag0" data-pnid-children="xMfsPjnxsZtIhb3bCeTCcp">idempotency_entries</code><!--pnid:LX1msBNLuEcykF5DUaeTwE--> 可观测当前条数。</p>
+    <h4 data-page-node-id="pDCfYqQfKVqh6hxBz6AOIg"><!--pnid:UMPkKsLR3rmojGAu2IMI1m-->Q：会话锁会泄漏吗？</h4>
+    <p data-page-node-id="2IyuuCcPRleSpIRiGoQCBL" style="font-size:13.5px; color:var(--muted)"><!--pnid:bLWJeKf5YP1TjRmKZg3ueT-->不会。用引用计数跟踪持有者，最后一个释放后把条目移出字典（不显式 Dispose，规避 use-after-free 竞态）；<code data-page-node-id="ufeCPZWYDQCd3m1PySiNlc" data-pnid-children="rqr3ZQy5HeBI1Sy6CRlWCA">status</code><!--pnid:vCxr6ZCNtvFDX2JMQ4sJO4--> 的 <code data-page-node-id="tk7t7ZVYBpMXJGEq4aKRvj" data-pnid-children="F796ElDRDfauFXzFlDBIMw">execution_locks</code><!--pnid:ymGJ6hYEArlzcMxrH4uIit--> 可观测。</p>
+    <h4 data-page-node-id="FqyvMXld5zGwQ6xxDlZt0j"><!--pnid:5jP7UWZQi4QnoKpVe8fObu-->Q：如何安全关闭 Bridge？</h4>
+    <p data-page-node-id="DT4F2BZsZ4Fe1NFPhMy0Cu" style="font-size:13.5px; color:var(--muted)"><!--pnid:dKcWFV0kH4Mz1j8qv7f43c-->默认 Ctrl+C 优雅关闭。远程 <code data-page-node-id="mz847qTB2Of8HNEqU0YD34" data-pnid-children="SbRVmrGBilcmtqQQB7N6zM">shutdown</code><!--pnid:slTemFFC4qazrhBHSGKiaJ--> 消息默认禁用，需显式设置 <code data-page-node-id="SmPFnEAdEaRWQQhyQYHS41" data-pnid-children="I4ALRHbuZB3GekHK4DMWlz">enable_remote_shutdown: true</code><!--pnid:kUZ3opcy1EZwVQ20lQxR6e--> 才生效。</p>
+    <h4 data-page-node-id="pXLLpOE5bQUzchRFq2AO0M"><!--pnid:63snxT4gMqXCFE4Jflukmi-->Q：高风险动作如何确认？</h4>
+    <p data-page-node-id="3f3IHcRPptaWBAP4c187Sb" style="font-size:13.5px; color:var(--muted)"><!--pnid:TUjtpqIbjOZrIpSrsTrpYR-->能力声明 <code data-page-node-id="cEuGIqwd9eGRZqKWEKpS7M" data-pnid-children="gcNqgLNAPP6fm19ho3FOHI">risk: high/critical</code><!--pnid:KEsyBdrk5kbsapEyIufrcG--> → Bridge 发 <code data-page-node-id="KswmdwAJLn4yWztnAjeToc" data-pnid-children="NNURgh9PeHGyQCLXU3ifG2">confirmation.required</code><!--pnid:OLenXxcJGi6rOUiNlwiIuV-->（含 confirmation_id）→ 插件回 <code data-page-node-id="TONOHYwGwzTYRg0e6t8Nhn" data-pnid-children="lQvWPCxFriYt6iAIxDzz3g">confirm</code><!--pnid:1AWtEHKWakTd1z7rsgp35d--> 消息批准/拒绝。</p>
+  </div>
+</section>
+
+<div data-page-node-id="xunKAC4Q4t2yGfM6wMYj7D" class="foot">
+  <p data-page-node-id="xTIMXQnP81d7eY0MNZIzC3"><!--pnid:HfRpNyECc6HrKpRHCSZjqN-->DeepSeekHarness Bridge v1.0 · 单文件离线文档 · 所有命令与数据均来自实际工程并经过验证。</p>
+  <p data-page-node-id="KkAwN8vQGo3199FvnmGhOT"><!--pnid:NOScw0quNTdkdHdye2cs8N-->配套文件：<code data-page-node-id="6MwN6zjMOkyYwErIkoim3E" data-pnid-children="LHys8PcJH3GH25LJest5n1">BUILD.md</code><!--pnid:ZqN7eq4muTWzHM35uaZYe8-->（编译指南） · <code data-page-node-id="vyO9xA2bxHluebJPAFFfhD" data-pnid-children="NwalklgaQvKY1ye6VVsX24">COMPONENTS_GUIDE.md</code><!--pnid:CQ5sL7Jri85QZ8vvPfZQTS-->（部件方案） · <code data-page-node-id="GPwCpCaw5k7dpKGaNXqAuX" data-pnid-children="mmJNevBGmJxqh1cgtvlK56">PROTOCOL.md</code><!--pnid:Vtosq2vrCkpQwsvqyGEdDy-->（接口规范） · <code data-page-node-id="bx6IohFYgjBGE8jtUmA4kB" data-pnid-children="K6HqVSYG5fq1OsRhmSYWYg">DEVELOPMENT_GUIDE.md</code><!--pnid:vWX67D5ozBGCcmpg38eDJD-->（扩展开发） · <code data-page-node-id="p1OTloV5H9vYd7s6S7UfaI" data-pnid-children="aTlbMTL8efXYdlYbXhAIqR">contracts/</code><!--pnid:Soe0SmjdeShhVCPHdJsMry-->（契约） · <code data-page-node-id="V0nFqnnPnAidk29rjPvXad" data-pnid-children="E9A3LkEvI3veKeUnvZuswy">*-source.zip</code><!--pnid:GHaBjoiKIBheNkLzSsmrap-->（源码）。</p>
+</div>
+</main>
+</div>
+
+<button data-page-node-id="NlPUnCL76rd6OdQ7gz9qrn" class="top-btn" id="topBtn" title="回到顶部"><!--pnid:evbt79tS7nfSCvb3OZsD3p-->↑</button>
+
+<script data-page-node-id="fehTnPpBJv6C4MmAu7VOCK" data-pnid-children="PjzYVdQzwBfu1A0hnzU9i4">
+// 代码复制
+document.querySelectorAll('.copy').forEach(btn=>{
+  btn.addEventListener('click',()=>{
+    const code = btn.closest('.code').querySelector('code').innerText;
+    navigator.clipboard.writeText(code).then(()=>{
+      const old=btn.textContent; btn.textContent='已复制 ✓'; btn.classList.add('done');
+      setTimeout(()=>{btn.textContent=old;btn.classList.remove('done')},1600);
+    }).catch(()=>{ btn.textContent='复制失败'; setTimeout(()=>btn.textContent='复制',1600); });
+  });
+});
+
+// Tab 切换
+document.querySelectorAll('.tab').forEach(tab=>{
+  tab.addEventListener('click',()=>{
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('on'));
+    tab.classList.add('active');
+    document.getElementById(tab.dataset.t).classList.add('on');
+  });
+});
+
+// 导航高亮 + 回到顶部
+const links=[...document.querySelectorAll('.sidebar a')];
+const secs=links.map(a=>document.querySelector(a.getAttribute('href'))).filter(Boolean);
+const topBtn=document.getElementById('topBtn');
+function onScroll(){
+  const y=window.scrollY+120;
+  let cur=secs[0];
+  for(const s of secs){ if(s.offsetTop<=y) cur=s; }
+  links.forEach(a=>a.classList.toggle('active', a.getAttribute('href')==='#'+cur.id));
+  topBtn.style.display = window.scrollY>500 ? 'block':'none';
+}
+window.addEventListener('scroll',onScroll,{passive:true}); onScroll();
+topBtn.addEventListener('click',()=>window.scrollTo({top:0,behavior:'smooth'}));
+</script>
+</body>
+</html>
