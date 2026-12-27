@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>DeepSeekHarness.Bridge.AdapterHost</AssemblyName>
+    <Description>Out-of-process host for external L3 adapter DLLs.</Description>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../DeepSeekHarness.Bridge.Contracts/DeepSeekHarness.Bridge.Contracts.csproj" />
+  </ItemGroup>
+</Project>
